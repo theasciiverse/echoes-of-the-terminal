@@ -48,9 +48,7 @@ def picture(program):
     """Seconds until the game has drawn, the temporary files while it runs,
     those left after its end, and after it was killed."""
     game = Game(program, tempfile.mkdtemp())
-    while not any("Which slot?" in text for _, text in list(game.output)):
-        assert game.alive() and time.time() < game.started + 120, "it doesn't start"
-        time.sleep(0.005)
+    game.wait("the first picture", lambda: game.shows("Which slot?"), 60, say=False)
     taken = time.time() - game.started
     time.sleep(0.5)
     during = size(game.temp)
