@@ -247,7 +247,7 @@ Then the recording stops.
 
 == 119 e weather | live weather | smartphone | smart phone | signal | weather app | phone | cell phone | mobile phone
 [Logbook of a research station in Antarctica, January 14, 2031. Lee Jun-hyeok]
-Day five with the ice cores. It is 52 degrees below zero outside, and because of the storm nobody may leave. The dish on the roof is iced over, so we have had no link to the outside world since Sunday.
+Day five with the ice cores. It is 32 degrees below zero outside, and because of the storm nobody may leave. The dish on the roof is iced over, so we have had no link to the outside world since Sunday.
 At noon Park Se-yeong, who runs the station, told us that he would go out all the same. He says that he checked the live weather on his smartphone out there, and that it looked fine. At six he came back with a high fever. Now he is in the sick room and is being looked after.
 We'll have to ask him again what really happened.
 => There are no cell towers in the middle of Antarctica, and the station's own link was down. His phone couldn't show him the live weather.

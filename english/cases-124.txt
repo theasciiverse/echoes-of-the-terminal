@@ -1,7 +1,7 @@
 == 124 p Bluetooth | Bluetooth headset | headset
 [Audit of a station in Antarctica, March 5, 2031. Jeong Hye-won]
 On February 21 research data got out. Kim Tae-ho, 27, was the only one who was not indoors. He states: "I was drilling for ice, 850 meters from the station. I didn't come back in all morning. I had my Bluetooth headset on, and through it I was connected to the server and sent my data the whole time."
-It was 63 degrees below zero that day. The outer wall of the station is 28 centimeters thick, and the nearest door was closed.
+It was 43 degrees below zero that day. The outer wall of the station is 28 centimeters thick, and the nearest door was closed.
 => Bluetooth reaches a hundred meters at best, and far less through a thick wall. At 850 meters there is no connection.
 
 == 125 e photograph | photo | picture | photographs
