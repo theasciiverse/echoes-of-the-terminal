@@ -1,0 +1,39 @@
+== 17.1 c four | five | 4 | 5 | exactly four
+[ASCENSION 20 // BOSS 1 // PHASE 1]
+FROM THE PRISON'S COMPUTER: "22:10. Cell C-12. Number of prisoners: exactly four."
+FROM A GUARD'S STATEMENT: "I passed cell C-12 at ten past ten. Five men were standing in there and talking about soccer."
+The door of the cell was not opened that evening, not once. The guard has good eyes.
+=> There can't be four men and five men in the same cell at the same time, and nobody went in or out.
+
+== 17.2 c sealed | seal | opened | 22:14 | sealed at 22:12
+[ASCENSION 20 // BOSS 1 // PHASE 2]
+FROM THE CONTROL ROOM: "The door of cell C-12 was sealed at 22:12. It can only be opened with the master key."
+FROM THE LOGBOOK OF THE SHIFT: "22:14. Opened C-12, carried the new equipment in, closed the door again."
+FROM THE KEY CABINET: "The master key was not taken out today."
+=> The door was sealed, and nobody used the master key. Nothing was carried through it at 22:14.
+
+== 17.3 c photographs | photos | photograph | photo | three photographs | pictures
+[ASCENSION 20 // BOSS 1 // PHASE 3]
+FROM THE REPORT, PAGE 4: "The memory of all the cameras was destroyed. There are no photographs of that evening."
+FROM THE REPORT, PAGE 61: "The guard on duty is dismissed. The decision is based on three photographs that were taken that evening at 22:14."
+Both pages carry the same signature.
+=> First there are no photographs, then a man loses his job because of three of them.
+
+== 18.1 c went in | inside | entered | noon | measured | took his pulse | went inside | 12:00
+[ASCENSION 20 // BOSS 2 // PHASE 1]
+FROM THE LOCK OF ROOM A: "10:00. Door closed. Not opened since."
+THE HEAD OF RESEARCH: "At noon I went in and measured the patient's pulse. It was 64."
+A COLLEAGUE: "At noon the head of research was sitting next to me behind the glass, eating a sandwich."
+=> The door wasn't opened, and a colleague saw him outside. He never went in.
+
+== 18.2 c lockdown | coffee | locked down | 10:07 | brought coffee | locked | closed
+[ASCENSION 20 // BOSS 2 // PHASE 2]
+FROM THE REPORT, PAGE 2: "At 10:00 the whole ward went into lockdown. From then on nobody could get in or out. The lockdown was not lifted before the evening."
+FROM THE REPORT, PAGE 9: "At 10:07 our new colleague came up from the canteen and brought coffee to everybody in the ward. It was still hot."
+=> During the lockdown nobody could get in, with or without coffee.
+
+== 18.3 c power cut | power | blackout | electricity | no power | power failure | video
+[ASCENSION 20 // BOSS 2 // PHASE 3]
+FROM THE POWER STATION: "Power cut in the whole building from 10:02 to 10:18. The emergency generator didn't start either."
+FROM THE LABORATORY: "The camera on the ceiling sent its video without a break from 10:00 to 10:30, in the best quality. It hangs on the same line as the lamps."
+=> During the power cut the camera had no electricity. The video from those sixteen minutes must come from somewhere else.

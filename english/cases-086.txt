@@ -1,0 +1,280 @@
+== 86 p snow | snowed in | heavy snow | snowstorm | road closed | roads closed | closed
+[Environmental report EI-2016-12, April 28, 2016. Prosecutor's office]
+Before a large building project a report about plants and animals was needed. Mr. Hwang wrote it. He says: "I walked through the whole valley on January 24 and wrote down honestly what I saw."
+According to the weather office there was heavy snow that day, more than a meter of it, and every road into the valley was closed for three days. The photographs in the report were taken in the summer before.
+=> Nobody could get into the valley that day because of the snow. He never went there.
+
+== 87 e WhatsApp | Whats App | messenger | text message
+[Nuclear power plant NP-1986-03, November 5, 1986. Safety team]
+A little radiation leaked at a power plant, and Mr. Tak, who runs it, is said to have kept quiet about it. He says: "As soon as I knew, I told the ministry on WhatsApp. They must have read it, there were two blue check marks."
+=> WhatsApp started in 2009. In 1986 he would have had to pick up the telephone.
+
+== 88 p Gapyeong | 80 kilometers | both places | distance | 80 | ten minutes | 10 minutes
+[Hospital waste MW-2021-07, August 3, 2021. Ministry of the environment]
+Mr. Won's company burns waste from hospitals. It may do so only in one plant, in the north of Seoul. But waste was burned in a wood near Gapyeong, too.
+Won says: "I watched and signed every load myself." We have his signatures of June 8. One was given in the north of Seoul at 10:00, one in Gapyeong at 10:10. The two places are 80 kilometers apart.
+=> Nobody drives 80 kilometers in ten minutes. He can't have been at the plant and in Gapyeong himself.
+
+== 89 c electricity | power | power consumption | electric | energy | meter | electricity meter
+[Bad air AP-2008-09, October 17, 2008. Environment office]
+The smoke from a factory was twenty times dirtier than the law allows. Mr. Jang, who runs it, says: "On the day you measured, the factory was closed. Not one machine was running."
+The power company has looked at its numbers. That day the factory used 90 percent of the electricity it uses on any normal working day.
+=> A factory in which not one machine is running doesn't use that much electricity.
+
+== 90 c certificate | cleaned | cleaned up | cleaning | clean | clean-up | cleanup
+[Poisoned soil SC-2014-19, December 22, 2014. Prosecutor's office, Seoul]
+Mr. Jeon built houses where a factory used to be. He says: "I had the soil cleaned by experts in May 2013. Here is their certificate."
+The experts say that they have never worked there, and that the certificate isn't theirs. In July 2013 somebody else tested the ground. There was fifteen times more lead in it than allowed.
+=> The experts never wrote that certificate, and two months later the soil was full of lead. It was never cleaned.
+
+== 91 c YouTube | YouTube videos | watched YouTube | videos | watch history | history
+[False alibi DF-2018-04, March 7, 2018. Cyber police]
+Mr. Heo is suspected of a break-in. He says: "I was at home from eight until midnight and watched YouTube the whole time, on my own account."
+We asked the company for the list of what was watched on this account. Between eight and midnight that evening there isn't a single video.
+=> Whoever watches YouTube for four hours leaves a long list. His is empty.
+
+== 92 c ethical | ethical hackers | only wanted to help | help | helping | pay | bitcoins | 72 hours | ransom
+[Attack on a hospital RW-2022-11, July 19, 2022. Cyber police]
+Somebody locked all the computers of a large hospital. A group of hackers says: "We are ethical hackers. We found a hole in the system and told the hospital about it, because we want to help. We never asked for money."
+This message was on the hospital's screens: "Pay ten bitcoins within 72 hours, or we delete everything." Six months before, the same group did delete the files of a company that didn't pay.
+=> Ethical hackers don't ask for ten bitcoins and threaten to delete everything.
+
+== 93 c collect | collects | collected | data | collecting | contacts | copies | personal data
+[Sold data PI-2015-08, November 30, 2015. Special investigators]
+Somebody is selling the data of people who use a certain app. Mr. Gi, whose company made it, says: "Our app doesn't collect any personal data, and we don't store anything."
+Our experts have taken the app apart. As soon as it starts, it collects the contacts, the location and the list of calls, and sends all of it to Mr. Gi's company.
+=> He says that the app doesn't collect any data. It does nothing else, from the first second on.
+
+== 94 c time stamp | timestamp | date | dates | time stamps | copied | log | changed | file dates
+[Stolen files DE-2020-26, October 14, 2020. Digital forensics]
+Mr. Pyo left his company and is said to have taken secrets with him. He says: "I gave back my laptop on my last day, and I never copied a single file."
+Hundreds of the company's files are on his own hard disk. "They've been there for years, look at the dates," he says. But somebody has changed the time stamp of every file. The company's log shows that they were all copied on his last day.
+=> Nobody changes a time stamp without a reason. The files were copied on his last day.
+
+== 95 c 237 | 237 people | victims | 237 victims | complaints
+[Online fraud OS-2016-13, August 22, 2016. Cyber police]
+Mr. Wang sold used things on the internet, took the money and sent nothing. After his arrest he said: "I have always been honest. I've never cheated anybody in my life."
+So far 237 people have complained about him. All of them tell the same story, and they lost 40 million won.
+=> One angry buyer may be a mistake. 237 of them are not.
+
+== 97 c account | registered | exchange | ID check | identity check | photo | ID | passport
+[Dirty money CL-2021-04, May 17, 2021. Financial investigators]
+Mr. Han is said to have hidden stolen money in digital coins. He says: "I've never had anything to do with that stuff. I don't even have an account anywhere."
+Exchanges for digital coins must check who their customers are. One of them has Mr. Han as a customer, with an account in his name, his ID number and a photo that he took of himself on the day he registered.
+=> He says that he has no account, but he registered for one with his own face.
+
+== 98 c home | from home | his home | home address | IP address | IP | log | at home
+[Bank hackers HG-2019-22, November 8, 2019. Cyber security center]
+Somebody broke into the computers of ten banks, one after another. Mr. Jang leads a group of experts. He says: "We only do research. We have never been inside a bank's computer."
+The attacks came from a server that is registered in his name. The passwords of all ten banks were on it. "Then somebody has stolen my server," says Jang. According to the server's log, its owner checked on it every single day, from Jang's home.
+=> A man whose server was stolen doesn't look after it every day from home.
+
+== 99 e smartphone | smart phone | cloud | the cloud | filmed | film | phone
+[Secret file ARG-001, June 15, 1983. Head of the special team]
+A, the leader of a gang of smugglers, is under arrest. He is said to have sold secret papers near the border.
+A states: "I handed over the papers near Panmunjom at midnight on April 1, 1983. In the morning I flew to Zurich. My passport shows it: I left at 9 in the morning, and I arrived in the evening of the same day."
+The stamps in his passport are real. The flight takes about eleven hours, and with the time difference this is possible. The airline has his name on its list.
+A goes on: "If you don't believe me, I filmed everything with my smartphone and saved it in the cloud. I will show you the film if you let me go."
+The team hasn't seen any film so far. Two witnesses say that they saw A near the border that night, but they don't agree about his coat.
+=> Nobody could film with a smartphone in 1983, and there was no cloud to save it in. The flight and the stamps are fine.
+
+== 100 c video | by video | video call | video link | took part by video | joined by video | over video
+[Industrial spy ES-0077, September 22, 2005. National security]
+B, an engineer, is said to have sold the plans of a new chip.
+B's first statement: "On March 15 at 11 a.m. I was working in the secure area in Seoul. I knew nothing of a meeting in Busan. I heard of it from you."
+The door log in Seoul shows that B went in at 10:50. No phones or computers from outside are allowed in there, and there is no line out.
+The hotel in Busan had a meeting about the chip at 11:30 that day. Somebody took a photo. It shows a table, five people and a screen on the wall, and on the screen is B's face.
+B's second statement: "Well, I took part in the meeting by video. But only for a few minutes, and I hardly said a word."
+The guard of the secure area remembers nothing unusual.
+=> First B knew nothing of the meeting, then B took part by video. And from the secure area there was no line out, so the door log isn't an alibi either.
+
+== 101 c lost | lost card | lost my card | lost the card | card | bank card | reported | cash machine | ATM
+[Three robberies MR-009, April 5, 2011. Serious crime unit]
+C is accused of robbing three jewelers in Seoul, always at night.
+C states: "On all three nights I was on the island of Jeju, alone, in a hotel. I wasn't in Seoul once." The hotel confirms that C checked in before the first robbery and checked out after the third. Nobody there can say whether C slept in the room.
+Near each of the three shops, C's bank card was used at a cash machine: at 2:00, at 1:30 and at 2:15 in the morning. The pictures show a person of C's size with a cap. The right code was typed in at the first try.
+C explains: "I lost that card weeks before."
+The bank has no report of a lost card. During those weeks C paid for the hotel, two dinners and a rented car with the very same card.
+=> Somebody who has lost a card reports it, and doesn't go on paying for dinners with it. The card was never lost, and C was in Seoul with it.
+
+== 102 c scheduled | scheduled order | placed the order | order | placed | in advance | the order
+[Fraud at the stock market PZ-0045, November 17, 2008. Financial supervisors]
+D, a manager at a large broker, made a fortune by betting that prices would fall, just before they did.
+D's first statement: "On September 12 I was at a conference in London. I did not give a single order for the Korean market that week, neither there nor before I left."
+The conference confirms that D was there and gave a speech.
+The exchange in Seoul has an order from D's account at 9:05 a.m. on September 12. In London it was five past one in the morning.
+D's second statement: "Of course I was asleep at that time. It was a scheduled order. I had set it up before I left, and it went out by itself."
+=> D says that no order was given, not even before the trip, and then remembers a scheduled one. The two statements don't fit together.
+
+== 103 c voice | his voice | voice recording | tape | recording | sound
+[Smuggled watches ND-0312, August 30, 1996. Customs]
+E is said to lead the largest gang of watch smugglers in Asia.
+E states: "On May 3, 1996 I didn't take a single step out of my house in Seoul. I have a camera at the front door, and you may have the tape." The tape shows E at breakfast time as he takes in the newspaper. After that the door stays closed all day.
+The house has a second door to the garden. There is no camera there.
+On the same morning customs officers secretly filmed the unloading of a ship in Incheon. The picture is dark, but a voice can be heard giving orders. Three people who know E well say that it is his voice, and so does the expert.
+A dock worker states: "The boss was there himself."
+E explains: "Somebody must have imitated me."
+=> The voice at the harbor is E's, and a man can't be in two places at once. The tape only shows that he didn't use the front door.
+
+== 104 c iris | iris scan | eye | eyes | iris scanner | scan | scanner | eye scan
+[Stolen plans TL-0088, February 14, 2018. Military security]
+F works in research and is said to have given secret plans to another country.
+F states: "I had nothing to do with that project. I have never opened any of these files. I heard that they exist, like everybody else in the building."
+The computer that holds the plans keeps a log. Somebody opened them fourteen times with F's name and password.
+F says: "Then somebody has stolen my password. It was on a note under my keyboard, I admit that. Half the department could have read it."
+This is true, the note was found there.
+The administrator adds: "The password alone doesn't open anything. After it, our system does an iris scan. It lets nobody in who only has the password, and we test it every week."
+=> A password can be read from a note, an iris can't. F stood in front of the scanner fourteen times.
+
+== 105 c corrected | January 15 | 15 | January 22 | 22 | correction | 15th | 22nd | 15 January | third theft
+[Fraud in 17 countries MF-0156, May 29, 2015. International team]
+G is said to lead the Korean part of the gang.
+Three people in Seoul were tricked out of their savings, on January 7, January 14 and January 22. Each of them had met the same friendly gentleman in a café. The first two aren't sure about his face any more. The third one is: it was G.
+G states: "I was at a conference in Geneva for the whole of January. Ask them."
+The conference office wrote back: "Yes, he was our guest from January 3 to January 31."
+A month later it wrote again: "We are sorry. Our list was wrong, and we have corrected it. He was our guest from January 3 to January 15. We hope that this causes you no trouble."
+=> The alibi ends on January 15. On January 22, when the third victim met G, he was no longer in Geneva.
+
+== 106 c date | the date | dated | eight months | day | 8 months | date on the notes
+[Secret campaign PA-0023, October 11, 2017. Special prosecutor]
+H used to be a high official. H is accused of having planned a campaign of false news.
+H states: "Since I left the service I have had nothing to do with such things. I grow tomatoes." H left on the last day of March 2016. The neighbors confirm the tomatoes.
+In H's desk there were notes in H's own handwriting: the name of the campaign, a list of people, and how much each of them was to be paid.
+H explains: "That is old paper. I wrote it when I was still in the service, as an exercise for young colleagues. I forgot to throw it away."
+On top of the first page, in the same ink, stands the date: November 28, 2016.
+=> The date on the notes is eight months after H left the service. It isn't an old exercise.
+
+== 107 e satellite | satellites | satellite radio | satellite phone | by satellite
+[Betrayed plans MS-0071, September 3, 1971. Military court]
+I, an officer, is said to have given away the plan for the landing at Incheon, 21 years ago.
+I states: "On September 15, 1950 I was far behind the lines and counted blankets." His superior, J, confirms it. The diary of an American officer says that I sat in the last meeting before the landing. The diary was written years later, from memory, and has other mistakes.
+K, the witness for the prosecution, states: "I was in the next room. On the evening before the landing, I heard him send the whole plan to the other side by satellite. He read it out twice, because the line was bad. I have kept silent for 21 years because I was afraid."
+The court has asked both sides to look at the statements again.
+=> The first satellite went up in 1957. In 1950 nobody could send anything by satellite, so the witness K is lying.
+
+== 108 c date of manufacture | date | made | production date | manufactured | label | labels | after | manufacturing date | date on the labels
+[Forbidden chemicals BW-0099, April 18, 2007. International team]
+K used to work in a laboratory. K is said to have made forbidden chemicals at home and sold them.
+K states: "Since I left the laboratory I have done no research at all. I don't even have a table for it."
+In K's cellar there were a table, a lot of glass and forty bottles.
+K explains: "Those are old samples. I took them with me on my last day, in June 2004, as a memory. That was wrong, but it isn't a crime."
+The laboratory has checked its books: "Nothing was missing when K left."
+An expert has examined the bottles and found the date of manufacture for each of them. The oldest was made in the spring of 2006.
+=> K left in 2004, and the oldest bottle was made in 2006. Nobody can take home something that hasn't been made yet.
+
+== 109 c credit card | his credit card | card | paid | payment
+[Attack on the power grid CA-0201, June 3, 2020. Cyber security center]
+Somebody tried to switch off the electricity in three cities. L, the head of a group of hackers, is said to be behind it.
+L states: "We broke up a year ago. On the day of the attack our group no longer existed."
+The program that was used carries the group's secret sign. "Everybody knows that sign," says L. "Somebody has copied it."
+The server for the attack was rented in L's name, with L's address. "Anybody can type in my name," says L. "It's in the telephone book."
+The rent was paid with L's credit card, every month, for a year. L never complained to the bank. The bill was sent to L's home and was found there, neatly filed.
+=> A name and a sign can be copied. But L paid for the server with his own credit card and filed the bills.
+
+== 110 c signature | signed | his signature | report | the report
+[Bad pacemakers MD-0087, March 25, 2016. Special prosecutor]
+M's company makes devices that keep the heart beating in time. Many of them had to be replaced because they were faulty.
+M states: "All our devices passed the tests. Until the newspapers wrote about it, I had never heard of any trouble, neither by letter nor by word of mouth."
+In the company's files there is a test report from the year before. It says in large letters that five times more devices fail than the rules allow, and that the sale should be stopped. It is three pages long.
+At the bottom of every page is M's signature, with the words "read and noted."
+M explains: "I sign a hundred papers a day."
+=> The signature stands under the words "read and noted." M had heard of the trouble a year before the newspapers.
+
+== 111 c account number | account numbers | bank account | bank accounts | buyers | buyer | accounts | prices | price
+[Stolen paintings AH-0034, July 9, 2013. International team]
+N is said to be the head of a gang that took 27 old temple paintings out of the country.
+N states: "I'm only a friend of art. I have never bought or sold a painting in my life. I couldn't even afford the frame."
+In N's home there was a list of all 27 stolen paintings. "That is a wish list," says N. "I wrote down what I would love to see one day. Others collect stamps."
+The list is very exact. For each painting it gives a price. Nineteen paintings, the ones that have already left the country, are ticked off. Next to each of these stands a name, and next to the name a bank account number.
+Experts have confirmed N's handwriting.
+=> Nobody needs the bank account number of a buyer for a wish list. This is a list of sales.
+
+== 112 p fingerprints | fingerprint | finger prints | prints | eight | 8 | all eight
+[Eight fires AR-0065, December 19, 2004. Joint team]
+Eight empty warehouses in Seoul were set on fire, one after another. Nobody was hurt. O is under suspicion.
+O states: "Every time I was at home with my family, an hour from Seoul." The family confirms it.
+O's driving license was found near the first fire. "I lost that long ago," says O. This is true, O reported it at the time.
+At all eight fires, the police found the canister that the fuel had come in. It was the same kind each time, sold new in one single shop since November.
+O's fingerprints are on all eight.
+O explains: "I may have been in one of those warehouses years ago. That must be where they come from."
+=> An old visit doesn't put fingerprints on eight new canisters. O's hands carried them, so O can't have been at home.
+
+== 113 c in person | person | himself | personally | bank clerk | clerk | signed in person | passport | came in person
+[Hidden millions EF-0118, November 4, 1999. Chief prosecutor]
+P, the head of a large company, is said to have hidden 500 billion won abroad over twenty years.
+P states: "I know nothing of any account abroad. I have never set foot in a Swiss bank."
+A bank in Zurich has an account in P's name. On the card there is P's signature, and a copy of P's passport is with it.
+P explains: "My secretary could have done that. He practiced my signature for years so that he could sign my Christmas cards. And he always looked after my passport." The secretary admits both.
+The bank clerk in Zurich remembers the day well: "He came in person. I compared his face with the passport, as I must, and he signed in front of me. He complained about the coffee."
+=> A secretary can copy a signature, but not a face. P sat there in person.
+
+== 114 c met | meeting | met him | recording | conversation | talked | wiretap | taped | tape
+[Money for a gang TF-0203, August 30, 2016. National security]
+Q, a banker, is said to have given money to a dangerous gang.
+Q states: "My money comes from honest business. I have nothing to do with such people."
+From Q's account, money went to the same foreign account 23 times. That account belongs to the gang.
+Q explains: "I thought that it was a charity for schools. They had a very nice website. I had never talked to anybody there, or I would have noticed something." The website did exist, and other people fell for it, too.
+Three days before the first payment, the police were listening in on one of the gang's men. On the recording he meets a visitor in a hotel. They talk about the 23 payments, and about the website. The visitor is Q.
+=> Q met the gang's man before the first payment. The story about the charity isn't true.
+
+== 116 c message | messages | route | address | text message | phone | his route
+[Threatened witness WP-0044, June 22, 2011. Special prosecutor]
+S used to lead a gang. A witness in an important trial was to be frightened so that he would keep silent. He is safe now.
+S states: "I didn't even know that this witness exists. I gave no order to anybody."
+T, who used to work for S, states: "The order came from S. He gave me the man's name and address."
+"T is lying," says S. "He's angry with me because I fired him." This is true, there was a quarrel about money.
+On T's phone there is a message, sent from S's number on the day before. It gives the name and the address of the witness, and the route he takes to work every morning. S's phone never left his pocket, as he says himself.
+=> S didn't know that the witness exists, but his phone sent the man's name, address and route.
+
+== 117 c style | coding style | his style | programming style | handwriting | his code | code | comments | tests
+[Attack on the national register DB-0301, January 19, 2023. Cyber security]
+Somebody broke into the computer that holds the names and addresses of all citizens. U is under suspicion.
+U states: "I know nothing about computers. I can write a letter and look at the weather, and that is all."
+On U's computer there were seventeen tools for breaking into others. "My nephew downloaded all kinds of things," says U. "I don't know what they do." The nephew is nine, but he does download all kinds of things.
+The program used in the attack was written by hand. An expert has compared it with older programs and found the same unusual style in one of them, with the same jokes in the comments. That one won second prize in a contest for programmers twelve years ago.
+The prize went to U.
+=> Someone who wins a prize for programming knows a lot about computers, and the attack is written in the same style.
+
+== 118 c exist | don't exist | do not exist | I don't exist | it was me | exists | existence | I do not exist | does not exist
+[Last file FV-9999, date unknown. Head of all investigations]
+This file closes all the others. For decades one person stood behind many of these cases. We call this person V.
+V states: "You are looking for somebody who isn't there. I don't exist. V is only a name, and many people have used it."
+We have fingerprints, passport stamps from 17 countries and 67 signatures. They all belong to one person.
+W, who worked for V and gave himself up, says: "We have worked together since 1977. It was always the same person, with the same bad jokes."
+At the end of the last interview V was asked for a final word. V smiled and said: "All of it was me."
+Then the recording stops.
+=> Somebody who doesn't exist can't say "All of it was me." With this last sentence V confessed.
+
+== 119 e weather | live weather | smartphone | smart phone | signal | weather app | phone | cell phone | mobile phone
+[Logbook of a research station in Antarctica, January 14, 2031. Lee Jun-hyeok]
+Day five with the ice cores. It is 52 degrees below zero outside, and because of the storm nobody may leave. The dish on the roof is iced over, so we have had no link to the outside world since Sunday.
+At noon Park Se-yeong, who runs the station, told us that he would go out all the same. He says that he checked the live weather on his smartphone out there, and that it looked fine. At six he came back with a high fever. Now he is in the sick room and is being looked after.
+We'll have to ask him again what really happened.
+=> There are no cell towers in the middle of Antarctica, and the station's own link was down. His phone couldn't show him the live weather.
+
+== 120 e date | 1497-03-15 | the date | date format
+[Court of Florence, March 22, 1497. Antonio di Pietro, clerk]
+Luca, 42, sells cloth. He is accused of lying to the court. He swears that he was on the square near San Marco on March 15, from noon until two, and sold a bale of wool there.
+To prove it, he shows the contract. The paper is good, and so is the ink. At the bottom, under the names, he wrote the date in his own hand: "1497-03-15."
+The judge looks at this line for a long time and then asks Luca where he learned to write.
+=> Year, month, day, all in numbers with little lines between them: that way of writing a date is an international standard from 1988.
+
+== 121 e self-driving bus | self-driving | self driving | self driving bus | driverless | driverless bus | bus | September 1 | bus 147
+[Digital court DLC-2045-0711, July 11, 2045. Choi Min-jun]
+Lee Jae-yun, 34, writes software. He is said to have been near the victim's home at eleven in the evening on June 28, 2045.
+He states: "I was sitting in the self-driving bus from Gangnam to Jongno, line 147, for about 40 minutes. It was very quiet, there was no driver to talk to."
+The bus company has sent us its papers. Line 147 has had buses that drive themselves since September 1, 2045, it says in the plan. On June 28 a driver was at the wheel. He wrote down nothing unusual.
+=> The self-driving buses were to come two months later. On that evening there was a driver.
+
+== 122 p at once | right away | immediately | delay | answered at once | speed of light | twelve minutes | 12 minutes | distance | signal | video call
+[Space court ISC-2051-0342, February 18, 2051. Park Ji-hun]
+An Seo-a, 29, lives on Mars. She says that she can't have been at the scene on January 30, 2051: "From nine until a quarter to ten I was on a video call with my partner in Seoul. He asked me things, and I answered at once. The picture didn't freeze a single time."
+On that day Mars was 225 million kilometers from Earth. A radio signal travels at the speed of light and needs about twelve minutes for that, in each direction. There is no faster way.
+=> Every answer would have taken 25 minutes to come back. If he heard her at once, she wasn't on Mars.
+
+== 123 p Wi-Fi | wifi | network | wireless | WLAN | wireless network | wi fi network
+[Radio log of a station in Antarctica, February 8, 2031. Yu Jae-min]
+Park So-yeong, 28, was working on the ice on February 4 when her satellite radio broke. She says: "I looked for a Wi-Fi network with my phone and found one, two bars. So I could send you a message that I was all right."
+She was more than three kilometers from the station at the time. Our technicians say that, apart from our own, there is no other network within 300 kilometers, and ours ends at the door.
+We never got a message from her that day. We are glad that she is back.
+=> Wi-Fi reaches a hundred meters or so. Three kilometers out on the ice there is nothing to connect to.

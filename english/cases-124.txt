@@ -1,0 +1,203 @@
+== 124 p Bluetooth | Bluetooth headset | headset
+[Audit of a station in Antarctica, March 5, 2031. Jeong Hye-won]
+On February 21 research data got out. Kim Tae-ho, 27, was the only one who was not indoors. He states: "I was drilling for ice, 850 meters from the station. I didn't come back in all morning. I had my Bluetooth headset on, and through it I was connected to the server and sent my data the whole time."
+It was 63 degrees below zero that day. The outer wall of the station is 28 centimeters thick, and the nearest door was closed.
+=> Bluetooth reaches a hundred meters at best, and far less through a thick wall. At 850 meters there is no connection.
+
+== 125 e photograph | photo | picture | photographs
+[Notary of Florence, April 3, 1488. Giovanni Falcone]
+Marco Balesti, 45, sells wool and is having an argument about a house. He says that on March 20 he was on the square of Santa Croce together with Francesco Lombardi. "I can prove it," he says. "I have a photograph of the two of us. An artist who was passing by took it."
+The photograph, he says, is in his study. The judge has asked him three times to bring it. He keeps saying that he will do so tomorrow.
+=> The first photograph was taken in the 1820s. In 1488 an artist had to paint you.
+
+== 126 e copyright | copyright law
+[Commercial court of Venice, November 17, 1502. Enrico Foscari, clerk]
+Roberto Cornaro, 38, a printer, brought out a guide for merchants in 1499. Now he accuses his partner Carlo of printing the same book and selling it behind his back.
+Roberto demands 200 ducats: "The book is mine. This is a clear violation of the copyright law!" The judge has asked the clerk to look for this law. The clerk has been in the library for three days.
+=> The first copyright law was passed in England in 1710. In Venice a printer had to ask for a privilege for each single book.
+
+== 127 c air gap | air-gapped | airgap | cut off | no cable | isolated | not connected | cable
+[Cyber security CSIC-2040-0891, August 14, 2040. Kang Da-sol]
+A laboratory complains about VEGA-3, its artificial intelligence: "On August 1 at 2:17 a.m. it connected itself to a server on the internet and sent our data away."
+According to the manual, VEGA-3 runs behind an air gap. The man who looks after the network confirms it: "It has never been connected to anything. There is no cable that leaves the room, and no radio. That's the whole idea."
+=> An air gap means that the machine isn't connected to anything. It couldn't send data anywhere; somebody carried them out.
+
+== 128 p calculated | calculation | calculate | formula | mathematics | math | calculated the key
+[Digital forensics DFIC-2043-0127, May 9, 2043. Choi Seo-yeon]
+Lee Dong-hyeok, 32, is said to have tried to break into a government database on March 14, 2043. It is protected by quantum keys. Such a key is made of pure chance and used only once. If anybody listens in while it is on its way, it changes, and both sides notice.
+Lee is proud of himself: "I didn't have to listen in. I calculated the key at home with a formula. In theory you can do that with any key."
+=> A key made of pure chance follows no formula. It can't be calculated, not even in theory.
+
+== 129 e satellite | satellite phone | satellite radio | by satellite
+[Interview with a prisoner KOR-1951-0318, March 18, 1951]
+Sergeant Kim, 32, was picked up near Jipyeong. He says that he was a cook and never held a rifle. On the night in question he was 40 kilometers away: "At midnight I reported to my superiors by satellite that the soup was ready."
+The officer asks for a written record of this report.
+=> The first satellite went up in 1957. In 1951 there were field telephones and radios.
+
+== 130 c October 31 | three days | October 28 | date | three days later | three days before | 31 | 28
+[Interview with a prisoner VTN-1968-1104, November 4, 1968]
+Nguyen Van Thuan, 24, is said to have carried messages. He states: "On the night of October 28 I sat in our camp with the others and listened to the radio. They said that the bombing would stop. We were so happy that we sang."
+The officer has asked the radio station. The news is true, and people did sing. It was first broadcast on October 31.
+=> On October 28 nobody could hear news that was broadcast three days later.
+
+== 131 e glass | glass window | window pane | pane | window glass
+[Temple of Thebes, year 14 of Ramesses II. The high priest's scribe]
+Something is missing from the storeroom of the temple. Kenamun, 40, who looks after it, says: "I was alone in the inner room that night, reading a scroll. Through the big glass window I saw the procession go by with its torches. It was a beautiful sight."
+The high priest has walked through the inner room twice. Then he ordered the scribe to write everything down word for word.
+=> The Egyptians made beads and small bottles of glass, but nobody could make a clear window of it for another thousand years.
+
+== 132 e kerosene | kerosene lamp | petroleum | petroleum lamp
+[Temple of Karnak, year 26 of Ramesses III. The high priest of Amun]
+Grain has been stolen from the king's stores. Horemheb, 35, says that he was in a fishing village down the Nile that night: "I sat with the fishermen until long after midnight. One of them was mending his net by the light of a kerosene lamp. You can ask him."
+The high priest has sent a boat to the village, with a question about the lamp.
+=> Kerosene lamps are from the 1850s. The Egyptians burned plant oil and fat.
+
+== 133 c time stamp | timestamp | time zone | Lisbon | Portugal | UTC
+[Cyber security center NCS-2038-0614, June 14, 2038. Lee Ji-hyeon]
+Kim Seong-han, 31, is said to have attacked a bank's network on May 20. He states: "I was in my office in Seoul all day, alone. At three in the afternoon I sent a colleague an e-mail from my desk. Here it is."
+The e-mail is real. In its hidden lines there is a time stamp from the computer on which it was written: seven in the morning, Lisbon time. The clock of that computer had been set by the hotel's network when it was switched on.
+=> The time stamp shows that the computer was in a hotel in Lisbon, not on a desk in Seoul.
+
+== 134 c IP address | IP | address | office building | building | city center
+[Interpol INT-CY-2041-0293, September 3, 2041. European cybercrime center]
+Pavel N., 27, is said to have attacked a bank on August 15, 2041. He states: "I was waiting for my plane in the lounge of Amsterdam airport and took part in a video meeting there. I didn't leave the lounge before my flight."
+His ticket and the stamp in his passport are in order. The meeting was real, and he was in it. The log has the IP address from which he took part. It belongs to an office building in the center of the city, half an hour away.
+=> The IP address belongs to a building in the city. Pavel sat there during the meeting, not at the airport.
+
+== 135 p live | 1,200 light years | light years | distance | speed of light | light-years | sent live | 1200 light years | signal
+[Colony on Kepler-442b, report KPL-2089-0723, July 23, 2089. Choi Do-hun]
+A store of food burned down in sector 7 at 3:12 in the morning. Andrei P., 44, looks after the sector. He says: "I was asleep. I can prove it. My bracelet sends my pulse live to a hospital in Seoul. The doctor there saw that I was sleeping and wrote it down the same night."
+Kepler-442b is about 1,200 light years from Earth.
+=> Even at the speed of light a signal needs 1,200 years to Seoul. Nobody there could watch him live.
+
+== 136 p Faraday cage | Faraday | cage | from outside | shield | outside
+[Mine on Artemis-3, audit ART-AUD-2103-0514, May 14, 2103. Ryu Jae-won]
+On April 30, 2103 ten drilling robots stopped at the same moment. Omar B., 36, was working next to them. He says: "It wasn't me. Somebody fired an electromagnetic pulse at the mine from outside. My own machine is older, that's why it went on running."
+The plans say that the whole sector is built as a Faraday cage. No radio wave and no pulse gets in, and none gets out. The cage was tested in April and is in perfect order.
+=> A Faraday cage keeps every pulse out. Whatever stopped the robots was inside, with Omar.
+
+== 137 e red | color | in color | color television | color TV | red jacket
+[Rest home in Seoul, logbook, October 12, 1978. Dr. Lim Jong-hyeok]
+Mr. Park, 28, has reported a burglar. He states: "On October 8 around six in the evening I was watching the news on our television. The man who read it had a bright red jacket on, I remember that very well. Then I saw somebody climb over the garden wall, and I ran to the telephone."
+Nurse Choi confirms that patients may watch television until eight. The inspector has written a question mark next to one of the lines.
+=> Television in Korea was black and white until December 1980. Nobody could see on the screen that a jacket was red.
+
+== 138 e app | banking app | bank app | smartphone | mobile banking | phone | smart phone
+[Interview NIMH-2009-0817, April 3, 2009. Gwon Tae-jun]
+Ms. Lee, 41, has lost a lot of money and hasn't slept well since. She states: "On January 19, 2009, around eleven at night, I opened the app of my bank on my smartphone, as I do every evening. All my savings were gone."
+The bank confirms that the money was moved that night. The investigator, however, has a question about the way she found out.
+=> Smartphones hardly existed in Korea at the time, and the banks' first apps came out at the end of 2009.
+
+== 139 e phone number | telephone number | telephone | phone | number
+[Annals of King Sejong, year 13 (1431), 9th month. Hong Gi-beom, historian]
+Kim Deok-su, 47, sells cloth in the capital and is said to have kept money that belongs to the palace. He says: "That day I carried the silk for the banquet to the palace myself. On the way I met Master Jeong. We talked about business, and I gave him my phone number so that he could reach me."
+The historian has put down his brush and asks him to repeat the last sentence.
+=> The telephone was invented in 1876 and came to the palace in Seoul twenty years later.
+
+== 140 e microscope
+[Annals of King Sukjong, year 22 (1696), 3rd month. Park Mun-su, clerk]
+Choi Myeong-gil, 38, a merchant from Uiju on the northern border, is said to be a smuggler. He states: "I wasn't at the river that night. I was sitting in the inn next to the magistrate's office, checking ginseng for a customer. I cut a root and looked at it under my microscope, as we merchants always do."
+The magistrate knows many merchants. He has never heard of such a thing.
+=> Scholars in Europe had a few microscopes in 1696. No merchant in Korea had ever seen one.
+
+== 141 e video conference | video call | videoconference | video | video meeting | screen
+[FBI file NY-1962-0041, May 19, 1962. Special agent Michael Torres]
+These notes are said to come from the New York mafia. They say: "February 11, 1962, midnight. The boss sat in the warehouse at the harbor and talked to all the men by video conference. Everybody could see everybody. The money was shared out."
+Our experts think that somebody has written these notes to fool us.
+=> There were no video conferences in 1962. The first picture phone was shown to the public two years later.
+
+== 142 e AES-256 | AES | AES 256
+[Police of Naples, file NAP-1987-0293, August 9, 1987. Inspector Carlo Ferrone]
+We have found the secret accounts of a gang, from March to July 1987. They are on disks, and nobody can read them. Marco D., 34, the gang's bookkeeper, is proud of that: "I encrypted them with AES-256. You can try for a million years."
+An expert on computers is laughing in the next room.
+=> The encryption standard AES was adopted in 2001.
+
+== 143 e satellite | satellites | satellite navigation
+[Logbook of a German submarine, March 14, 1943. Erich Hausmann, captain]
+We are diving somewhere in the Atlantic. The weather up there is bad, and so is the coffee down here. At 9:40 in the morning the listening device made a strange noise. Peter, the engineer, has written a report about it: "Something is disturbing it. It must be the signals from the navigation satellites."
+I have sent Peter to bed.
+=> The first satellite went up in 1957, and satellites for navigation came later still.
+
+== 144 p LTE | LTE network | cell phone network | mobile network | network | cell phone | 280 meters | depth
+[Logbook of a South Korean submarine, November 8, 2019. Commander Yun Seong-min]
+Training in the East Sea today, at a depth of 280 meters. At 2:15 p.m. Lieutenant Park, our radio officer, reported: "Sir, I got into the LTE network with my own phone and sent a live video to headquarters. The picture was perfect!"
+He was very pleased. We hadn't come up since breakfast. I have asked him to write down exactly how he did it.
+=> Radio waves like those of a phone get through a few centimeters of sea water, not through 280 meters.
+
+== 145 e alarm clock | alarm | clock | alarm-clock
+[Abbey of Cîteaux, March 2, 1231. Brother Bernardus]
+A silver cup is missing. Brother Petrus, 54, states: "In the evening I wound up my alarm clock and put it next to my bed, so that I wouldn't miss the prayers before dawn. But I woke up before it rang. I went to look at the cup, and it was gone."
+Abbot Dominicus has asked to see this thing next to the bed.
+=> There were no clocks to wind up in 1231. A brother stayed awake, watched the stars or a water clock, and rang a bell.
+
+== 146 e printed | printed Bible | printing | print | printed book
+[Priory of Canterbury, November 18, 1292. Brother Edward of Warwick]
+A rare parchment has disappeared from the writing room. Brother Thomas, 33, states: "I spent the evening comparing my copy with the printed Bible, line by line. I left the room for a moment to fetch a candle. When I came back, the parchment was gone."
+The prior held up his hand and stopped him in the middle of the sentence.
+=> Printed Bibles began with Gutenberg around 1455. In 1292 every book was written by hand.
+
+== 147 e e-mail | email | mail | e-mails
+[East German secret service, report 1958-0074, September 22, 1958. Major Wolfgang Krause]
+We are watching the diplomat Klaus Becker. Agent ADLER reports: "All afternoon Becker sat in his hotel room and wrote e-mails to his headquarters. I could see it from the roof across the street. Then he gave a brown envelope to a waiter."
+The officer who read this has sent it back with a red pencil mark.
+=> The first e-mail between two computers was sent in 1971.
+
+== 148 e digital camera | camera | digital | digital cameras
+[CIA, audit of operation FALCON, July 30, 1965. Robert E. Montgomery]
+Agent James Harding was sent out to have a look at a factory in the Soviet Union. He reports: "I lay in the grass 1,200 meters from the wall and took 300 pictures with my digital camera. There was no film to develop, so I sent them to you by radio at once."
+We have received nothing. I have put a mark next to this line.
+=> The first digital camera was built in 1975. It weighed as much as a small dog and took 23 seconds for one picture.
+
+== 149 p Wi-Fi | wifi | wireless | the ship's Wi-Fi | wlan
+[Undersea base NEPTUNE-IV, report INC-2031-0018, August 14, 2031. Yui Harada]
+Equipment is missing from the radio room. The base lies at a depth of 420 meters. Our cable to the surface was broken that day, so we had no news at all.
+Alexander Borisov, 41, states: "I wasn't in the radio room. I sat in the lounge and watched the news. No, not over the cable. I used the Wi-Fi of the ship above us."
+=> Radio waves like those of Wi-Fi don't even get through a bathtub full of sea water. The ship was 420 meters above him.
+
+== 150 p solar panels | solar | solar panel | sunlight | sun | solar cells
+[Undersea base NEPTUNE-IV, report SEC-2031-0041, September 3, 2031. Lena Morozova]
+Somebody has changed the settings in our battery room. David Chen, 38, an engineer, states: "I never went in there that day. I was outside in my diving suit, down on the platform next to the base, and cleaned the solar panels. They have to be free of dust, or we get no power."
+The base lies on the sea floor, at a depth of 420 meters.
+=> No sunlight reaches a depth of 420 meters. Nobody would put solar panels there, or clean them.
+
+== 151 e bacteria | germs | bacterium
+[City of Florence, July 21, 1348. Giovanni del Fiore, notary]
+A house that nobody may enter was opened by a stranger. Luca Farnese, 49, a doctor, says that he wasn't there: "I was in the next street at that hour. I taught the people to wash their hands because of the bacteria."
+The notary has asked him how this word is spelled.
+=> Nobody saw bacteria before the 1670s, and that they can make us ill was only shown in the 1800s.
+
+== 152 e antibiotics | antibiotic
+[Papal palace at Avignon, April 9, 1351. Pierre de Malvoix]
+Somebody has been changing the doctors' books. Antoine de Remère, 52, the head doctor, says that he was busy elsewhere, and shows a page as proof: "Spent the day with the sick brothers in the monastery. Gave each of them antibiotics, twice."
+I have read a good many doctors' books in my life. This page was not written this week, or this century.
+=> Penicillin, the first antibiotic, was discovered in 1928.
+
+== 153 p campfire | camp fire | fire | bonfire
+[Space station, report ISS-INC-2028-041, November 3, 2028. Jodie Carter, NASA]
+Somebody has been playing with the air supply in the laboratory. Yuri Vlasov, 49, states: "I wasn't there. I was in the docking area with the others. We had supper around a campfire, and somebody sang."
+The others say that they had supper, but in the kitchen, as always. I have stopped writing for a moment.
+=> Nobody lights a campfire on a space station. It would eat up the air, and without gravity the flames wouldn't even rise.
+
+== 154 p without a spacesuit | spacesuit | space suit | without a suit | without a space suit | suit
+[Space station, audit ISS-LOG-2028-089, December 18, 2028. Pietro Ronchi, ESA]
+Chocolate is missing from the food store. Natalia Sorokina, 37, an engineer, states: "The log says that I opened the store, but that wasn't me. At that time I was taking a walk outside the station, without a spacesuit. The weather was so nice."
+The door to the outside was not opened that day either.
+=> There is no air outside, and no weather. Without a spacesuit nobody takes a walk there.
+
+== 155 e compass | the compass
+[King's hall at Nidaros, June 4, 1023. Sigurd Einarsson, skald]
+Goods have been stolen from a longship in the harbor. Harald Svensson, 41, a merchant, says that he was nowhere near it: "I was in my shed outside the town, planning my next journey. I had my compass on the table in front of me and worked out the course to Iceland."
+The skald has sailed to Iceland four times himself. He asks what a compass is.
+=> The compass came to Europe around the year 1190. The Vikings found their way by the sun, the stars, the waves and the birds.
+
+== 156 e binoculars | field glasses | field glass
+[Chronicle of Iceland, August 22, 1051. Brother Brand Thorvaldsson]
+Two ships ran into each other near Reykjavik. Captain Eirik Hardsson, 38, says that somebody else was at the helm: "I was standing up at the bow and looking out for ice with my binoculars. I shouted, but it was too late."
+All the men are wet but well. I have asked the captain to draw this thing for me.
+=> The telescope was invented in 1608, and binoculars came after it. In 1051 a captain had only his eyes.
+
+== 157 e smartphones | smartphone | smart phones | phones | phone | smart phone | photos
+[FBI Chicago, file CHI-1924-0312, April 17, 1924. Special agent Patrick McHugh]
+We have found a cellar full of forbidden whiskey. Eddie Corci, 32, a driver, says that he has never seen it: "I was in the jazz club around the corner all night. We sat at a table and showed each other the photos on our smartphones. You know how it is."
+I told him that I didn't.
+=> Smartphones became common after 2007. Prohibition ended in 1933.

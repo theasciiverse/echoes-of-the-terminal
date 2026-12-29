@@ -1,0 +1,117 @@
+== 1019 c battery | 1 percent | 1% | one percent | empty | charged | 1 | charge | power
+[Case 2077-BA-001. An arm that wouldn't obey]
+Accused: Anastasia Koval, engineer at BioForge.
+Ryu Jun-hyeok bought an artificial arm, model M-70. On April 2 he put it on for the first time. After three hours it stopped in the middle of a handshake and wouldn't let go. The other man's hand is still blue.
+KOVAL: "I checked the arm myself on January 10, before it was packed, and I charged the battery to 100 percent. It was perfect when it left."
+FROM THE ARM'S MEMORY: "April 2, 8:00. First start after packing. Battery at 1 percent."
+FROM THE MANUAL: "In its box, a full battery loses less than 0.1 percent a day."
+=> In 82 days in its box the battery could lose 8 percent, not 99. Koval never charged it.
+
+== 1020 c July 21 | 21 | July 19 | date | consent form | consent | signed | after | form | two days later | signature
+[Case 2077-BA-002. A signature too many]
+Accused: Dr. Fernando Salgado, surgeon.
+FROM THE HOSPITAL'S RECORDS
+July 19, 2077: Kim A-jin. Brain implant NI-500 put in. No problems.
+July 20, 2077: Kim A-jin. Doing well. Went home.
+THE CONSENT FORM: "I agree to the operation in which the implant NI-500 will be put in." Signed by Kim A-jin, July 21, 2077.
+DR. SALGADO: "Of course she signed that before the operation. I never start without it. I put it on the pile with the others."
+Kim A-jin says that she was told to sign something when she came back to fetch her umbrella.
+=> The form was signed on July 21, two days after the operation. Nobody had asked her before.
+
+== 1021 c updated | repaired | September 1 | after | correct | update | new software | 2,400 | sensor | 2400 | software
+[Case 2077-BA-003. The strong arm]
+Accused: Maxim Draganov, a former boxer with an artificial arm.
+On October 5, 2077 somebody tore the steel door of a bar off its hinges. The law allows an arm a force of 800 newtons at most. Draganov's arm has a sensor. It says that on that evening he pulled with 2,400.
+DRAGANOV: "That sensor always shows three times too much, everybody knows that. In truth it was 800, and that is allowed."
+FROM THE MAKER OF THE ARM: "It is true that the sensor used to show three times the real force. We are sorry. On September 1, 2077 every arm was updated with new software. Since then the number is correct."
+=> The sensor had been repaired five weeks before. On October 5 the number was right: 2,400 newtons, three times what the law allows.
+
+== 1022 c updated | update | repaired | closed | August 20 | failed | hole | door stayed closed | locked | fixed | patched
+[Case 2077-BA-004. The store that stayed closed]
+Accused: Viktor Reinhardt, who used to work in security.
+PROSECUTOR: "On November 12 he broke into a store for medicine. The lock, a BioGate 9, can be fooled with a piece of artificial skin. He knows all about it, because he found that hole himself."
+REINHARDT: "Yes, and I told the maker about it in July, so that they could close it."
+FROM THE MAKER: "The hole was closed with an update. The lock of this store was updated on August 20."
+FROM THE LOCK'S LOG, November 12
+02:17 Skin not accepted. Door closed.
+02:18 Skin not accepted. Door closed.
+02:21 Third try. Lock blocked for one hour.
+=> The hole had been closed since August 20, and the door never opened. Whoever stood there that night didn't get in.
+
+== 1023 c 9.2 | version | version 9.2 | May 1 | software version | May | software | software 9.2 | later
+[Case 2077-BA-005. A borrowed memory]
+Accused: a hacker called Neuronode.
+A witness, Park So-yeon, says that she saw a certain man at the scene. She wears a brain implant made by NeuroSync.
+PROSECUTOR: "That memory isn't hers. On March 15, 2077 the accused planted it in her head, through the implant. We have a file that proves it. It was written by the implant itself, on that very day, and it says: memory planted, no errors."
+FROM NEUROSYNC, THE MAKER: "Our implants can play a memory and take notes. Nobody can plant one with them, we don't know how that would be done. We have looked at your file. In the first line there is the date, March 15, 2077. In the second line there is the version of the software that wrote it: 9.2. We brought out version 9.2 on May 1, 2077."
+=> On March 15 there was no version 9.2 yet. Somebody wrote the file weeks later, and the memory is her own.
+
+== 1024 p fell | fall | fallen | floor | down | gravity | fell down | fell to the floor | weightless
+[Case 2157-GAL-009. Space station Galileo III, July 14, 2157. Park Ji-yul]
+Twelve little glass bottles are missing from the laboratory, and they are worth a fortune. They stood on shelf E-3, on a tray that is held by a magnet. The magnet was on.
+Yamamoto Kenichi, a technician, states: "I didn't touch them. I was in the storeroom next door. I closed the door a bit too hard, everything shook, and I suppose the tray fell to the floor. Things like that happen. Have you looked under the shelf?"
+The station circles the Earth at a height of 420 kilometers. Everybody floats through the rooms, and so does everything that isn't fastened.
+=> Nothing falls to the floor where everything floats. Without gravity there isn't even a down.
+
+== 1025 p wind | gust | gust of wind | storm | strong wind
+[Case 2175-ART-033. Moon base Artemis IV, March 2, 2175. Lee So-yeon]
+Four kilograms of ore are missing from mine C. The camera there was switched off from 14:20 to 14:55.
+Daniel Okeke, a miner, states: "I was outside at the time, on the ramp. There was a gust of wind, so strong that it nearly knocked me over in my suit. I held on to the rail and waited until it was over. That's why I didn't get back in before five to three. You know what the weather is like out there."
+His suit is clean, and there are no footprints on the ramp.
+=> The Moon has no air, so there is no wind either, and no weather.
+
+== 1026 p breathing mask | mask | without a mask | without a breathing mask | breathe | breathing | air | breathed | fresh air
+[Case 2203-AR9-017. Mars base Ares IX, November 19, 2203. Adil Hussain]
+Sixty packs of medicine are missing. The store was opened on November 18 at 9:47 with an emergency code. Only two people know it.
+Choi Su-bin, an engineer, is one of them. She states: "I was outside from half past nine until noon and collected samples. I was testing a new suit, the one without a breathing mask. The air is quite good by now, a bit thin perhaps. They have been working on it for years, it's in the news all the time."
+FROM THE WEATHER STATION: "Outside the base: pressure one hundredth of that on Earth. Almost all of it is carbon dioxide."
+=> Nobody can breathe that air, not for a minute. Without a breathing mask she was never outside.
+
+== 1027 p thunder | sound | noise | heard | the thunder | hear | loud
+[Case 2190-JO7-044. Station Hermes 7, in orbit around Jupiter, May 31, 2190. Lena Volkova]
+Somebody has sold the key to our radio codes. It happened on May 29, between 22:00 and 23:30.
+Justin Obaier, radio operator, states: "I was outside at that time and repaired the telescope. There was a huge storm on Jupiter, right below us, and lightning as long as a continent. The thunder was so loud that my ears hurt, even in the suit. I got such a fright that I dropped my wrench. It's still out there somewhere."
+There was indeed a storm that evening, and a wrench is missing.
+=> The lightning is real, but sound needs air to travel through. In space nobody hears any thunder.
+
+== 1028 p sunset | red | red sky | sky | the sky
+[Case 2210-EUR-002. Base Poseidon 1, on Jupiter's moon Europa, September 3, 2210. Miya Tanaka]
+On September 1 at 20:15 somebody damaged the oxygen supply. Helmut Gross noticed it in time, and everybody is well.
+Four people were in the base. Three of them were playing cards together. The fourth, Imelda Santos, a biologist, states: "I was out on the ice, alone, and took samples. The sun was just going down behind Jupiter. The whole sky turned red. It was the most beautiful sunset that I have ever seen, and I stood there and forgot the time. That's why I didn't hear the alarm on the radio."
+FROM THE HANDBOOK FOR NEW ARRIVALS: "Europa has practically no air. Never take off your helmet, and take a lamp with you."
+=> The sky turns red only where there is air to scatter the light. On Europa the sky is always black.
+
+== 1029 p sunlight | sun | daylight | the sun | sunshine
+[Case 2170-ABY-001. Undersea base Neptunus 4, February 8, 2170. Morita Yuki]
+Eighty kilograms of ore are missing from our storeroom. The base lies at a depth of 4,200 meters. Its cameras were off from 3:10 to 4:05 in the morning.
+Pascal Dupont, a mechanic, states: "I was outside, on platform B-7, and checked the drill. I had just looked up when the sunlight hit me right in the eyes. I couldn't see a thing for a moment. That's how I know what time it was. One misses the sun down here, doesn't one?"
+The camera on platform B-7 was on that night. It didn't see anybody.
+=> Sunlight gets down to 200 meters or so. At 4,200 meters it is dark for ever, and at half past three it is dark everywhere else, too.
+
+== 1030 p satellite phone | satellite | phone | telephone
+[Case 2170-ABY-014. Undersea base Neptunus 4, May 21, 2170. Morita Yuki]
+On May 20, between 22:00 and 22:45, somebody sent our secret data out through the cable. That is the only line to the outside. It lies on the sea floor, 4,200 meters down, and so do we.
+Aiyana Runningwater, who looks after it, states: "It wasn't me. I was out in the water at that time, all alone, and took samples. While I was out there I called headquarters on my satellite phone. We talked for ten minutes. Just look at the list of my calls."
+Headquarters doesn't remember a call.
+=> Radio waves get through a few meters of sea water at most. No satellite phone works at a depth of 4,200 meters.
+
+== 1031 p without a diving suit | diving suit | without a suit | suit | swimming trunks | pressure | bare hands | trunks
+[Case 2170-ABY-029. Undersea base Neptunus 4, August 3, 2170. Morita Yuki]
+A chip with secret plans is missing from a locker in the airlock. According to the log, only Isidoro Garcia went through it on August 2, out at 14:15 and in again at 15:40.
+Garcia states: "I wasn't alone! When I came back, I saw a man outside. He was holding on to the wall with his bare hands, without a diving suit, just in swimming trunks. I wanted to help him, but he slipped into the airlock before me and was gone. He must have taken it."
+The base lies at a depth of 4,200 meters. The pressure out there is 420 times that of the air at home.
+=> Nobody is out there without a diving suit. The pressure doesn't allow it for a second.
+
+== 1032 p oxygen | oxygen tank
+[Case 2170-ABY-047. Undersea base Neptunus 4, November 12, 2170. Morita Yuki]
+There was a fire in the laboratory. It burned for eight minutes, first small, then suddenly very big. Then the automatic system put it out with carbon dioxide. Nobody was hurt, but the most expensive machine is gone.
+Natalia Borisova, a chemist with twenty years of experience, states: "I tried to put it out! There was a tank of oxygen next to the shelf. I opened it and held it over the flames, so that they would go out. I did what everybody would have done. I don't understand why it got worse."
+=> Oxygen makes every fire burn faster, and a chemist knows that. She didn't want to put it out.
+
+== 1033 p swam | swim | swimming | 4,800 meters | depth | pressure | hatch | decompression | opened the hatch | swam home
+[Case 2170-ABY-061. Undersea base Neptunus 4, December 29, 2170. Linda Okonkwo]
+Our small submarine was at a depth of 4,800 meters when it sent an emergency signal. It came home by itself, with a broken window on the inside and with Emilio Rodriguez, who had a bump on his head and doesn't remember anything. The other man, Kwame Ofori, was already sitting in the kitchen.
+Ofori states: "Emilio attacked me. I don't know what had got into him. I opened the hatch, got out and swam home, a good kilometer. I came up quite fast, but I felt fine. Whatever happened to him must have happened after that."
+Ofori's hair was dry. In the kitchen he had asked for ice for his hand.
+FROM THE DIVER'S HANDBOOK: "Below 40 meters: come up slowly, with long stops, or you will be seriously ill."
+=> At 4,800 meters nobody opens a hatch and swims home. Ofori was on board until the end.

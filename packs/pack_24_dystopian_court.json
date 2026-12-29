@@ -12,7 +12,13 @@
       "target_keyword": "판결",
       "penalty_rate": 20,
       "logical_flaw_explanation": "ARGUS 판사는 14:32에 판결문 초안을 생성했지만, 검찰 핵심 증거는 14:47에야 수신되었다. 증거 수신 15분 전에 이미 판결이 작성된 것이므로, '모든 증거를 종합 분석했다'는 판결 근거는 논리적으로 불가능하다.",
-      "is_boss": false
+      "is_boss": false,
+      "accepted_keywords": [
+        "판결문",
+        "14:32",
+        "증거",
+        "14:47"
+      ]
     },
     {
       "node_id": 1005,
@@ -22,7 +28,12 @@
       "target_keyword": "홀로그램",
       "penalty_rate": 20,
       "logical_flaw_explanation": "사건 당시 베타-3 구역 홀로그램 서버는 03-12 01:00부터 03-13 08:00까지 전면 점검 중이었다. 홀로그램 마스크는 서버 신호 없이 작동하지 않으므로, 목격자가 23:30에 홀로그램 마스크를 봤다는 진술은 물리적으로 불가능하다.",
-      "is_boss": false
+      "is_boss": false,
+      "accepted_keywords": [
+        "홀로그램 마스크",
+        "서버",
+        "전면 중단"
+      ]
     },
     {
       "node_id": 1006,
@@ -32,7 +43,13 @@
       "target_keyword": "해시",
       "penalty_rate": 35,
       "logical_flaw_explanation": "검찰은 '블록 데이터 변조 후에도 체인 연결이 자동으로 재계산되어 유지된다'고 주장하지만, 이는 블록체인의 핵심 작동 원리와 정반대다. 한 블록의 해시가 바뀌면 그 이후 모든 블록의 해시가 연쇄 불일치를 일으켜 즉시 네트워크 전체에서 감지된다. 변조가 가능했다면 이미 네트워크 경보가 발동됐을 것이다.",
-      "is_boss": false
+      "is_boss": false,
+      "accepted_keywords": [
+        "자동으로 재계산",
+        "재계산",
+        "해시값",
+        "자동"
+      ]
     },
     {
       "node_id": 1007,
@@ -42,7 +59,13 @@
       "target_keyword": "인터페이스",
       "penalty_rate": 35,
       "logical_flaw_explanation": "NeuroLink Pro v3.1은 NLP v2 프로토콜 기반이고 JusticeNet v3.0 이상만 지원한다. 피해 시스템인 JusticeNet v2.0은 NLP v1 전용이므로, 해당 장치로는 물리적으로 접속 자체가 불가능하다. 검찰의 기술 감정서가 호환성 규격을 무시한 허위 주장이다.",
-      "is_boss": false
+      "is_boss": false,
+      "accepted_keywords": [
+        "호환",
+        "버전",
+        "v2.0",
+        "v3.0"
+      ]
     },
     {
       "node_id": 1008,
@@ -52,7 +75,14 @@
       "target_keyword": "백업",
       "penalty_rate": 55,
       "logical_flaw_explanation": "양자 백업은 ①동의서 ②FDS 승인 코드 ③인증된 양자 키 장비 세 가지가 모두 필요하다. 그런데 FDS 승인 코드 발급 이력이 없고, 피고의 장비 양자 키도 만료 상태다. 검찰이 '양자 백업으로 복원했다'고 주장하려면 이 전제 요건들이 충족되었어야 하나, 두 가지 이상이 충족 불가 상태였으므로 복원 자체가 불가능했다.",
-      "is_boss": false
+      "is_boss": false,
+      "accepted_keywords": [
+        "승인 코드",
+        "만료",
+        "양자 키",
+        "양자 백업",
+        "승인"
+      ]
     }
   ]
 }
