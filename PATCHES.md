@@ -78,7 +78,8 @@ The game makes no sound, opens no connections and looks for no updates.
   this repo's own release, then several runs by script.
 - `asciiverse/record-preview.py` (new): the catalog preview.
 - `tests/test_asciiverse.py` (new): the English is complete, every case can be solved in
-  both languages, what was cut stays cut. Six of upstream's tests follow our changes.
+  both languages, what was cut stays cut. Six of upstream's tests follow our changes, and
+  `tests/conftest.py` (new) keeps all of them away from a player's saves.
 - `asciiverse/echoes-of-the-terminal.toml`, `.md`, `.cast` (new): the catalog manifest,
   store page and preview.
 - `README.md` and `CLAUDE.md` are ours, upstream's README is `README.ko.md`; `PATCHES.md`

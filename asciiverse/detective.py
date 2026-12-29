@@ -42,6 +42,7 @@ class Game:
                        if not k.startswith(("VTE_", "TERM_PROGRAM", "KITTY_", "WT_", "TMUX", "TEXTUAL"))}
         environment.update(
             HOME=home, USERPROFILE=home, XDG_STATE_HOME=os.path.join(home, "state"),
+            APPDATA=os.path.join(home, "roaming"), LOCALAPPDATA=os.path.join(home, "local"),
             TMPDIR=self.temp, TEMP=self.temp, TMP=self.temp, LOG_LEVEL=log,
             TERM="xterm-256color", COLORTERM="truecolor", LANG="C.UTF-8", USER="player", LOGNAME="player")
         environment.update(env)
