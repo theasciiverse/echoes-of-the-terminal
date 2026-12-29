@@ -29,4 +29,8 @@ def run_lobby_loop() -> None:
 
 
 if __name__ == "__main__":
-    run_lobby_loop()
+    import sys
+
+    import terminal
+
+    sys.exit(terminal.main())

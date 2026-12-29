@@ -27,3 +27,8 @@ coverage.xml
 .idea/
 .vscode/
 *.egg-info/
+
+# the packaged build
+/build/
+/out/
+/dist/

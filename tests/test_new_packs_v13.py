@@ -135,7 +135,7 @@ class TestPack28OrbitalTribunal:
         """Pack 28 시나리오별 예상 키워드 검증."""
         pack = load_scenario_pack(PACK28_PATH)
         keyword_map = {s["node_id"]: s["target_keyword"] for s in pack.scenarios}
-        assert keyword_map[1024] == "무중력"
+        assert keyword_map[1024] == "바닥"
         assert keyword_map[1025] == "바람"
         assert keyword_map[1026] == "호흡기"
         assert keyword_map[1027] == "천둥"

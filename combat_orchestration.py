@@ -12,12 +12,13 @@ import time
 from typing import Any
 
 from rich.panel import Panel
-from rich.prompt import Prompt
 from rich.table import Table
 from rich.text import Text
 
+from answers import accepted, clues, places, spelled
 from artifact_system import Artifact, apply_artifact_effect, draw_artifacts
 from combat_commands import (
+    apply_neural_override,
     handle_analyze,
     handle_cat_log,
     handle_help,
@@ -35,19 +36,24 @@ from constants import (
     TRACE_MAX,
 )
 from diver_class import DiverClass, get_class_profile, on_node_clear
+from lang import english, spoken, tr
 from mutator_system import apply_glitch_masking
 from mystery_system import apply_mystery_outcome, pick_mystery, resolve_mystery_outcome
+from prompts import Prompt
 from route_map import NodeType
+from session_log import log
 from ui_renderer import (
     console,
     print_argos_message,
     render_alert,
     render_artifact_hud,
     render_artifact_selection,
+    render_explanation,
     render_info_panel,
     render_logo,
     render_route_choice,
     type_text,
+    typing_time,
     wait_for_enter,
 )
 
@@ -57,6 +63,7 @@ from ui_renderer import (
 def _get_mid_shop_costs(runtime: dict[str, Any]) -> tuple[int, int, float]:
     """런 중간 상점 아이템 비용을 ascension 배율 포함해 계산한다."""
     cost_mult = max(1.0, float(runtime.get("ascension_shop_cost_mult", 1.0)))
+    cost_mult *= float(runtime.get("shop_discount", 1.0))  # frag_scanner
     trace_cost = max(1, math.ceil(MID_SHOP_TRACE_COST * cost_mult))
     buffer_cost = max(1, math.ceil(MID_SHOP_BUFFER_COST * cost_mult))
     return trace_cost, buffer_cost, cost_mult
@@ -66,14 +73,16 @@ def _build_boss_fake_keywords(
     text_log: str,
     target_keyword: str,
     count: int,
+    others: list[str] | None = None,
 ) -> list[str]:
     """보스 페이즈에서 표시할 가짜 키워드 후보를 생성한다."""
-    target_norm = target_keyword.strip().lower()
+    kept = places(text_log, [target_keyword, *(others or [])])
+    shortest = 5 if english() else 2  # no "the" and "was"
     candidates = sorted(
         {
             m.group(0)
-            for m in re.finditer(r"\b[\w가-힣]{2,8}\b", text_log, re.UNICODE)
-            if m.group(0).strip().lower() != target_norm and not m.group(0).isdigit()
+            for m in re.finditer(r"\b\w{%d,12}\b" % shortest, text_log, re.UNICODE)
+            if not any(m.start() < end and start < m.end() for start, end in kept) and not m.group(0).isdigit()
         }
     )
     if not candidates:
@@ -99,6 +108,7 @@ def _apply_trace_penalty_and_check_death(
 
     trace_level += safe_penalty
     console.print(f"[bold white]TRACE +{safe_penalty}% -> {trace_level}%[/bold white]")
+    trace_level = apply_neural_override(trace_level, run_state)
     if trace_level >= TRACE_MAX:
         trace_level, backtrack_used, survived = _handle_death_check(
             trace_level, perks, backtrack_used, run_state, timer
@@ -129,7 +139,7 @@ def _handle_death_check(
         backtrack_used = True
         trace_level = TRACE_MAX // 2
         console.print(
-            "[bold #00FFFF][BACKTRACK PROTOCOL] 추적도 50%로 회복됨.[/bold #00FFFF]"
+            tr("[bold #00FFFF][BACKTRACK PROTOCOL] 추적도 50%로 회복됨.[/bold #00FFFF]")
         )
         return trace_level, backtrack_used, True
 
@@ -137,13 +147,13 @@ def _handle_death_check(
         run_state["phantom_core_active"] = False
         trace_level = int(TRACE_MAX * 0.75)
         console.print(
-            "[bold magenta][PHANTOM CORE] 부활. 추적도 75%로 회복됨.[/bold magenta]"
+            tr("[bold magenta][PHANTOM CORE] 부활. 추적도 75%로 회복됨.[/bold magenta]")
         )
         return trace_level, backtrack_used, True
 
     if timer is not None:
         timer.cancel()
-    render_alert("SYSTEM SHUTDOWN - 사망")
+    render_alert(tr("SYSTEM SHUTDOWN - 사망"))
     print_argos_message("game_over")
     return trace_level, backtrack_used, False
 
@@ -170,7 +180,7 @@ def _check_boss_command_block(
         return trace_level, backtrack_used, True, False
 
     console.print(
-        f"[bold red][ASCENSION LOCK] 해당 페이즈에서는 '{command_name}' 명령이 차단됩니다.[/bold red]"
+        tr("[bold red][ASCENSION LOCK] 해당 페이즈에서는 '{}' 명령이 차단됩니다.[/bold red]").format(command_name)
     )
     if timer is not None:
         trace_level, backtrack_used, survived = _apply_trace_penalty_and_check_death(
@@ -242,9 +252,9 @@ def _render_combat_screen(
         is_boss=is_boss,
     )
     if is_boss:
-        console.print("[bold red]>>> BOSS NODE — 최종 방어 계층 접근 중 <<<[/bold red]")
+        console.print(tr("[bold red]>>> BOSS NODE — 최종 방어 계층 접근 중 <<<[/bold red]"))
     elif is_elite:
-        console.print("[bold yellow]>>> ELITE NODE — 고위험 구역 진입 <<<[/bold yellow]")
+        console.print(tr("[bold yellow]>>> ELITE NODE — 고위험 구역 진입 <<<[/bold yellow]"))
 
     if acquired_artifacts:
         render_artifact_hud(acquired_artifacts)
@@ -259,10 +269,12 @@ def _offer_artifact(
 ) -> None:
     """아티팩트 선택 UI를 표시하고, 선택된 아티팩트를 acquired_artifacts에 추가한다."""
     exclude_ids = [a.artifact_id for a in acquired_artifacts]
+    if "memory_echo" not in exclude_ids:
+        exclude_ids.append("echo_amplifier")  # makes memory_echo stronger, does nothing without it
     candidates = draw_artifacts(num_choices, exclude_ids=exclude_ids)
 
     if not candidates:
-        console.print("[bold yellow]획득 가능한 아티팩트가 없습니다.[/bold yellow]")
+        console.print(tr("[bold yellow]획득 가능한 아티팩트가 없습니다.[/bold yellow]"))
         wait_for_enter()
         return
 
@@ -270,7 +282,7 @@ def _offer_artifact(
 
     valid_choices = [str(i) for i in range(1, len(candidates) + 1)] + ["0"]
     choice_str = Prompt.ask(
-        "[bold magenta]획득할 아티팩트 번호 (0: 건너뜀)[/bold magenta]",
+        tr("[bold magenta]획득할 아티팩트 번호 (0: 건너뜀)[/bold magenta]"),
         choices=valid_choices,
         default="1",
     )
@@ -282,7 +294,7 @@ def _offer_artifact(
     acquired_artifacts.append(chosen)
     apply_artifact_effect(chosen, runtime, run_state)
     console.print(
-        f"[bold magenta][ARTIFACT] 획득: {chosen.name} — {chosen.desc}[/bold magenta]"
+        tr("[bold magenta][ARTIFACT] 획득: {} — {}[/bold magenta]").format(tr(chosen.name), tr(chosen.desc))
     )
     run_state.setdefault("timeline", []).append({
         "event": "artifact",
@@ -336,12 +348,16 @@ def run_combat_node(
     if runtime.get("ascension_force_easy_glitch") and scenario_difficulty.strip().upper() == "EASY":
         masking_difficulty = "HARD"
 
+    log.info("case=%s node=%s/%s type=%s difficulty=%s phase=%s ascension=%s trace=%s", scenario.get("node_id"),
+             position + 1, total_positions, node_type.value, scenario_difficulty, boss_phase_index,
+             runtime.get("ascension_level", 0), trace_level)
     glitched_log = apply_glitch_masking(
         text_log=scenario["text_log"],
         difficulty=masking_difficulty,
         target_keyword=scenario["target_keyword"],
         glitch_word_count=runtime["glitch_word_count"],
         nightmare_noise_reduce=runtime.get("nightmare_noise_reduce", 0),
+        protected=[*accepted(scenario)[1:], *clues(scenario)],
     )
 
     _render_combat_screen(
@@ -364,32 +380,33 @@ def run_combat_node(
             blocked_commands.append("skill")
         if blocked_commands:
             console.print(
-                "[bold red][ASCENSION LOCK] 사용 불가 명령: "
-                f"{', '.join(blocked_commands)}[/bold red]"
+                tr("[bold red][ASCENSION LOCK] 사용 불가 명령: "
+                "{}[/bold red]").format(', '.join(blocked_commands))
             )
     if node_type == NodeType.BOSS and boss_fake_keyword_count > 0:
         fake_keywords = _build_boss_fake_keywords(
             text_log=str(scenario.get("text_log", "")),
             target_keyword=str(scenario.get("target_keyword", "")),
             count=boss_fake_keyword_count,
+            others=accepted(scenario)[1:],
         )
         if fake_keywords:
             fake_line = " / ".join(f"'{word}'" for word in fake_keywords)
             console.print(
-                f"[bold red][ARGOS SPOOF] 의심 키워드: {fake_line}[/bold red]"
+                tr("[bold red][ARGOS SPOOF] 의심 키워드: {}[/bold red]").format(fake_line)
             )
 
     if scenario["difficulty"].upper() == "NIGHTMARE" and perks.get("lexical_assist"):
         target_str = str(scenario.get("target_keyword", ""))
         hint_char = target_str[0] if target_str else "?"
         console.print(
-            f"[bold #00FFFF][LEXICAL ASSIST] 키워드 첫 글자: '{hint_char}'[/bold #00FFFF]"
+            tr("[bold #00FFFF][LEXICAL ASSIST] 키워드 첫 글자: '{}'[/bold #00FFFF]").format(hint_char)
         )
 
     if run_state.get("analyst_hint_active"):
         kw = str(scenario.get("target_keyword", ""))
         console.print(
-            f"[bold cyan][ANALYST] 키워드 글자 수: {len(kw)}자[/bold cyan]"
+            tr("[bold cyan][ANALYST] 키워드 글자 수: {}자[/bold cyan]").format(spelled(kw))
         )
 
     type_text(glitched_log, style="white", delay=0.02)
@@ -399,11 +416,13 @@ def run_combat_node(
     )
 
     def _on_timeout() -> None:
-        console.print("\n[bold #00FFFF]>>> ARGOS 개입: 입력 제한 시간 초과 <<<[/bold #00FFFF]")
-        print_argos_message("timeout")
+        console.print(tr("\n[bold #00FFFF]>>> ARGOS 개입: 입력 제한 시간 초과 <<<[/bold #00FFFF]"))
+        # typing it out would mix with what the player is typing
+        print_argos_message("timeout", at_once=True)
+        console.print("[bold green]root@argos:~#[/bold green] ", end="")
 
     timer = CombatTimer(
-        timeout_seconds=runtime["time_limit_seconds"],
+        timeout_seconds=runtime["time_limit_seconds"] + typing_time(glitched_log),
         on_timeout=_on_timeout,
     )
     timer.start()
@@ -426,10 +445,17 @@ def run_combat_node(
         if timer.has_fired and not timeout_penalty_applied:
             timeout_penalty_applied = True
             run_state["timeout_events"] = int(run_state.get("timeout_events", 0)) + 1
-            trace_level += effective_timeout_penalty
-            console.print(
-                f"[bold white]TRACE +{effective_timeout_penalty}% -> {trace_level}%[/bold white]"
-            )
+            log.info("timeout case=%s", scenario.get("node_id"))
+            if run_state.pop("on_timeout_skip_once", False):
+                console.print(
+                    tr("[bold #00FFFF][SIGNAL BUFFER] 첫 시간 초과: 추적도 유지.[/bold #00FFFF]")
+                )
+            else:
+                trace_level += effective_timeout_penalty
+                console.print(
+                    f"[bold white]TRACE +{effective_timeout_penalty}% -> {trace_level}%[/bold white]"
+                )
+                trace_level = apply_neural_override(trace_level, run_state)
             run_state.setdefault("timeline", []).append({
                 "event": "timeout",
                 "node": position + 1,
@@ -476,6 +502,7 @@ def run_combat_node(
                 echo_cache_used=echo_cache_used,
                 timer_has_fired=timer.has_fired,
                 extend_timeout_fn=timer.extend,
+                shown_log=glitched_log,
             )
             continue
 
@@ -489,6 +516,8 @@ def run_combat_node(
                 node_type=node_type,
                 acquired_artifacts=acquired_artifacts,
             )
+            if node_type != NodeType.BOSS or boss_phase_index < boss_block_cat_log_from_phase:
+                type_text(glitched_log, style="white", delay=0)
             continue
 
         if command_lower == "skill":
@@ -517,7 +546,7 @@ def run_combat_node(
             )
             continue
 
-        if command_lower.startswith("analyze"):
+        if command_lower.startswith(("analyze", "analyse")):
             action, trace_level, backtrack_used, difficulty = handle_analyze(
                 command_raw=command_raw,
                 scenario=scenario,
@@ -536,10 +565,12 @@ def run_combat_node(
             if action == "death":
                 return trace_level, backtrack_used, "death", None
             if action == "cleared":
+                render_explanation(scenario)
+                wait_for_enter()
                 return trace_level, backtrack_used, "cleared", difficulty
             continue
 
-        console.print("[bold yellow]명령어를 찾을 수 없습니다. 'help'를 입력하세요.[/bold yellow]")
+        console.print(tr("[bold yellow]명령어를 찾을 수 없습니다. 'help'를 입력하세요.[/bold yellow]"))
 
     timer.cancel()
     return trace_level, backtrack_used, "death", None
@@ -547,15 +578,16 @@ def run_combat_node(
 
 def _print_help(active_skill_name: str = "") -> None:
     """CLI help 텍스트를 출력한다."""
-    console.print("[bold green]사용 가능 명령어[/bold green]")
-    console.print("[bold white]- help[/bold white] : 명령어 목록 출력")
-    console.print("[bold white]- ls[/bold white] : 현재 노드의 테마/난이도 출력")
-    console.print("[bold white]- cat log[/bold white] : 현재 시나리오 로그 출력")
-    console.print("[bold white]- analyze [키워드][/bold white] : 키워드 분석 공격 시도")
-    console.print("[bold white]- clear[/bold white] : 터미널 화면 정리")
+    console.print(tr("[bold green]사용 가능 명령어[/bold green]"))
+    console.print(tr("[bold white]- help[/bold white] : 명령어 목록 출력"))
+    console.print(tr("[bold white]- ls[/bold white] : 현재 노드의 테마/난이도 출력"))
+    console.print(tr("[bold white]- cat log[/bold white] : 현재 시나리오 로그 출력"))
+    console.print(tr("[bold white]- analyze [키워드][/bold white] : 키워드 분석 공격 시도"))
+    console.print(tr("[bold white]- clear[/bold white] : 터미널 화면 정리"))
+    console.print(tr("[bold white]- quit[/bold white] : 런을 포기하고 로비로 복귀"))
     if active_skill_name:
         console.print(
-            f"[bold #00FFFF]- skill[/bold #00FFFF] : 액티브 스킬 발동 ({active_skill_name})"
+            tr("[bold #00FFFF]- skill[/bold #00FFFF] : 액티브 스킬 발동 ({})").format(active_skill_name)
         )
 
 
@@ -573,6 +605,7 @@ def run_mystery_node(
     플레이어는 [A] 개입 또는 [B] 무시를 선택한다.
     """
     event = pick_mystery(run_seed, node_position)
+    shown = spoken(event)
 
     console.clear()
     render_logo()
@@ -582,13 +615,13 @@ def run_mystery_node(
     console.print()
 
     event_panel = Panel(
-        f"[bold #FFD700]{event.title}[/bold #FFD700]\n\n"
-        f"{event.description}\n\n"
-        f"[dim]──────────────────────────────────────────────[/dim]\n"
-        f"[bold white][A][/bold white] {event.engage_prompt}\n"
-        f"[bold white][B][/bold white] 무시하고 다음 노드로 진행한다. (안전)",
+        tr("[bold #FFD700]{}[/bold #FFD700]\n\n"
+        "{}\n\n"
+        "[dim]──────────────────────────────────────────────[/dim]\n"
+        "[bold white][A][/bold white] {}\n"
+        "[bold white][B][/bold white] 무시하고 다음 노드로 진행한다. (안전)").format(shown.title, shown.description, shown.engage_prompt),
         border_style="#FF8C00",
-        title="[bold #FF8C00]정체불명 시스템 이벤트[/bold #FF8C00]",
+        title=tr("[bold #FF8C00]정체불명 시스템 이벤트[/bold #FF8C00]"),
     )
     console.print(event_panel)
     console.print()
@@ -596,14 +629,14 @@ def run_mystery_node(
     choice = ""
     while choice not in ("a", "b"):
         choice = Prompt.ask(
-            "[bold #FF8C00]선택[/bold #FF8C00]",
+            tr("[bold #FF8C00]선택[/bold #FF8C00]"),
             choices=["A", "B", "a", "b"],
             show_choices=False,
         ).strip().lower()
 
     if choice == "b":
         type_text(
-            "[MYSTERY] 이벤트를 무시했다. 아무 일도 일어나지 않았다.",
+            tr("[MYSTERY] 이벤트를 무시했다. 아무 일도 일어나지 않았다."),
             style="dim",
             delay=0.02,
         )
@@ -638,9 +671,10 @@ def run_mystery_node(
         run_state["neural_override_active"] = False
 
     result_style = "bold green" if is_good else "bold red"
-    type_text(message, style=result_style, delay=0.03)
+    log.info("mystery=%s good=%s trace=%s", event.event_id, is_good, new_trace)
+    type_text(tr(message), style=result_style, delay=0.03)
     console.print(
-        f"[{result_style}]추적도: {trace_level}% → {new_trace}%[/{result_style}]"
+        tr("[{}]추적도: {}% → {}%[/{}]").format(result_style, trace_level, new_trace, result_style)
     )
 
     frag_before = int(save_data.get("data_fragments", 0))
@@ -649,8 +683,8 @@ def run_mystery_node(
         delta = frag_after - frag_before
         sign = "+" if delta > 0 else ""
         console.print(
-            f"[bold yellow]데이터 조각: {frag_before} → {frag_after} "
-            f"({sign}{delta})[/bold yellow]"
+            tr("[bold yellow]데이터 조각: {} → {} "
+            "({}{})[/bold yellow]").format(frag_before, frag_after, sign, delta)
         )
         if run_state is not None and delta > 0:
             run_state["mystery_frags_gained"] = (
@@ -680,42 +714,42 @@ def run_mid_run_shop(
         trace_cost, buffer_cost, cost_mult = _get_mid_shop_costs(runtime)
         console.clear()
         render_logo()
-        console.print("[bold yellow]>>> MID-RUN SHOP — ARGOS 데이터 마켓[/bold yellow]")
-        console.print(f"[bold white]보유 데이터 조각: {save_data['data_fragments']}[/bold white]")
-        if cost_mult > 1.0:
+        console.print(tr("[bold yellow]>>> MID-RUN SHOP — ARGOS 데이터 마켓[/bold yellow]"))
+        console.print(tr("[bold white]보유 데이터 조각: {}[/bold white]").format(save_data['data_fragments']))
+        if cost_mult != 1.0:
             console.print(
-                f"[bold yellow][ASCENSION] 상점가 보정 ×{cost_mult:.2f} 적용[/bold yellow]"
+                tr("[bold yellow]상점가 보정 ×{:.2f} 적용[/bold yellow]").format(cost_mult)
             )
         console.print()
 
         table = Table(show_header=True, header_style="bold yellow")
-        table.add_column("번호", style="bold white", width=6)
-        table.add_column("아이템", style="bold white")
-        table.add_column("효과", style="white")
-        table.add_column("비용", style="bold white", width=8)
-        table.add_column("상태", style="bold white", width=10)
+        table.add_column(tr("번호"), style="bold white", width=6)
+        table.add_column(tr("아이템"), style="bold white")
+        table.add_column(tr("효과"), style="white")
+        table.add_column(tr("비용"), style="bold white", width=8)
+        table.add_column(tr("상태"), style="bold white", width=10)
 
         has_buffer = run_state.get("skip_next_penalty", False)
 
         table.add_row(
             "1",
-            "추적도 제거제",
-            f"추적도 -{MID_SHOP_TRACE_HEAL}% 즉시 회복",
+            tr("추적도 제거제"),
+            tr("추적도 -{}% 즉시 회복").format(MID_SHOP_TRACE_HEAL),
             str(trace_cost),
-            "구매 가능" if trace_level > 0 else "[dim]추적도 0%[/dim]",
+            tr("구매 가능") if trace_level > 0 else tr("[dim]추적도 0%[/dim]"),
         )
         table.add_row(
             "2",
-            "오답 면역 쉴드",
-            "다음 오답 1회 페널티 무시",
+            tr("오답 면역 쉴드"),
+            tr("다음 오답 1회 페널티 무시"),
             str(buffer_cost),
-            "[bold cyan]활성화됨[/bold cyan]" if has_buffer else "구매 가능",
+            tr("[bold cyan]활성화됨[/bold cyan]") if has_buffer else tr("구매 가능"),
         )
-        table.add_row("0", "상점 나가기", "계속 진행", "-", "-")
+        table.add_row("0", tr("상점 나가기"), tr("계속 진행"), "-", "-")
         console.print(table)
 
         choice = Prompt.ask(
-            "[bold yellow]구매할 아이템 번호[/bold yellow]",
+            tr("[bold yellow]구매할 아이템 번호[/bold yellow]"),
             choices=["0", "1", "2"],
             default="0",
         )
@@ -725,12 +759,12 @@ def run_mid_run_shop(
 
         if choice == "1":
             if trace_level <= 0:
-                console.print("[bold yellow]추적도가 이미 0%입니다.[/bold yellow]")
+                console.print(tr("[bold yellow]추적도가 이미 0%입니다.[/bold yellow]"))
                 wait_for_enter()
                 continue
             if save_data["data_fragments"] < trace_cost:
                 console.print(
-                    f"[bold red]데이터 조각이 부족합니다. (필요: {trace_cost})[/bold red]"
+                    tr("[bold red]데이터 조각이 부족합니다. (필요: {})[/bold red]").format(trace_cost)
                 )
                 wait_for_enter()
                 continue
@@ -738,22 +772,22 @@ def run_mid_run_shop(
             trace_level -= heal_amount
             save_data["data_fragments"] -= trace_cost
             console.print(
-                f"[bold cyan]추적도 -{heal_amount}% 회복. 현재 추적도: {trace_level}%[/bold cyan]"
+                tr("[bold cyan]추적도 -{}% 회복. 현재 추적도: {}%[/bold cyan]").format(heal_amount, trace_level)
             )
             wait_for_enter()
 
         elif choice == "2":
             if has_buffer:
-                console.print("[bold yellow]이미 오답 면역 쉴드가 활성화되어 있습니다.[/bold yellow]")
+                console.print(tr("[bold yellow]이미 오답 면역 쉴드가 활성화되어 있습니다.[/bold yellow]"))
                 wait_for_enter()
                 continue
             if save_data["data_fragments"] < buffer_cost:
                 console.print(
-                    f"[bold red]데이터 조각이 부족합니다. (필요: {buffer_cost})[/bold red]"
+                    tr("[bold red]데이터 조각이 부족합니다. (필요: {})[/bold red]").format(buffer_cost)
                 )
                 wait_for_enter()
                 continue
             run_state["skip_next_penalty"] = True
             save_data["data_fragments"] -= buffer_cost
-            console.print("[bold cyan]오답 면역 쉴드 활성화. 다음 오답 1회 페널티 면제.[/bold cyan]")
+            console.print(tr("[bold cyan]오답 면역 쉴드 활성화. 다음 오답 1회 페널티 면제.[/bold cyan]"))
             wait_for_enter()

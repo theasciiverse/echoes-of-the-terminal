@@ -84,7 +84,7 @@ ARTIFACT_POOL: list[Artifact] = [
     Artifact(
         "quantum_key",
         "양자 키",
-        "런당 1회 analyze 실패를 무조건 성공으로 전환 (힌트: '??' 출력)",
+        "런당 1회 analyze 실패를 무조건 성공으로 전환 (자동 발동)",
         "RARE",
     ),
     Artifact(
@@ -278,6 +278,8 @@ def apply_artifact_effect(
         if not run_state.get("skip_next_penalty"):
             run_state["ghost_signal_active"] = True
             run_state["skip_next_penalty"] = True
+        else:
+            run_state["ghost_signal_waiting"] = True
 
     elif art_id == "phantom_core":
         run_state.setdefault("phantom_core_active", True)

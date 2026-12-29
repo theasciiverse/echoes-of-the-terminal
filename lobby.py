@@ -4,9 +4,9 @@ run_lobby_loop()가 게임의 최상위 상태 머신이며, run_game_session()�
 run_daily_challenge()를 Callable 인자로 주입받아 순환 임포트를 피한다.
 """
 
+import os
+from collections import Counter
 from typing import Any, Callable
-
-from rich.prompt import Prompt
 
 from achievement_progress import get_locked_progress_entries
 from achievement_system import evaluate_achievements, get_achievement_snapshot
@@ -24,6 +24,7 @@ from progression_system import (
     PERK_MENU_MAP,
     PERK_PRICES,
     SAVE_SLOT_COUNT,
+    _get_slot_save_path,
     add_run_to_history,
     apply_ascension_reward_multiplier,
     calculate_base_reward,
@@ -50,6 +51,8 @@ from progression_system import (
     update_run_stats,
 )
 from i18n import LANGUAGE_LABEL_MAP, SUPPORTED_LANGUAGES, get_language, set_language as set_i18n_language, t
+from lang import tr
+from prompts import Prompt, screen
 from theme_system import THEME_LABEL_MAP, VALID_THEMES
 from ui_renderer import (
     console,
@@ -68,10 +71,16 @@ from ui_renderer import (
     render_save_slot_selection,
     render_settlement_log,
     render_shop,
+    show_pages,
+    start_pages,
     set_argos_taunts,
     set_theme,
     wait_for_enter,
 )
+
+
+#: --lang; it wins over what the slots have saved
+fixed_language: str | None = None
 
 
 # ── 초기화 ──────────────────────────────────────────────────────────────────────
@@ -82,8 +91,14 @@ def initialize_argos_taunts() -> None:
         taunts = load_argos_taunts("argos_taunts.json")
         set_argos_taunts(taunts)
     except (FileNotFoundError, ValueError) as exc:
-        console.print(f"[bold yellow]아르고스 대사 로드 실패: {exc}[/bold yellow]")
+        console.print(tr("[bold yellow]아르고스 대사 로드 실패: {}[/bold yellow]").format(exc))
         set_argos_taunts({})
+
+
+def _leaderboard_file() -> str:
+    """Beside the saves; upstream's is in whatever folder the player is in."""
+    name = "leaderboard_export.json"
+    return str(_get_slot_save_path(1).with_name(name))
 
 
 # ── 튜토리얼 ────────────────────────────────────────────────────────────────────
@@ -166,10 +181,10 @@ def run_tutorial(save_data: dict[str, Any], slot: int = 0) -> None:
 
     console.clear()
     render_logo()
-    console.print("[bold cyan]◀ TUTORIAL ▶[/bold cyan]  — 각 화면을 읽고 Enter를 누르세요\n")
+    console.print(tr("[bold cyan]◀ TUTORIAL ▶[/bold cyan]  — 각 화면을 읽고 Enter를 누르세요\n"))
 
     for title, body in _TUTORIAL_STEPS:
-        console.print(Panel(body, title=title, title_align="left", border_style="cyan", padding=(1, 2)))
+        console.print(Panel(tr(body), title=tr(title), title_align="left", border_style="cyan", padding=(1, 2)))
         wait_for_enter()
         console.print()
 
@@ -193,14 +208,14 @@ def select_diver_class() -> DiverClass:
     render_class_selection(profiles)
 
     choice = Prompt.ask(
-        "[bold white]클래스 번호를 선택하세요[/bold white]",
+        tr("[bold white]클래스 번호를 선택하세요[/bold white]"),
         choices=list(CLASS_MENU_MAP.keys()),
         default="1",
     )
     selected = CLASS_MENU_MAP[choice]
     profile = get_class_profile(selected)
     console.print(
-        f"\n[bold white]클래스 선택: [{profile.diver_class.value}] {profile.name}[/bold white]"
+        tr("\n[bold white]클래스 선택: [{}] {}[/bold white]").format(profile.diver_class.value, profile.name)
     )
     wait_for_enter()
     return selected
@@ -221,24 +236,24 @@ def select_ascension_level(save_data: dict[str, Any]) -> int:
     render_logo()
     console.print("[bold white]━━━ ASCENSION SELECTION ━━━[/bold white]")
     console.print(
-        f"[bold white]현재 해금: 0 ~ {unlocked}[/bold white] "
-        "[dim](승리 시 현재 레벨 이상 클리어하면 다음 레벨 해금)[/dim]"
+        tr("[bold white]현재 해금: 0 ~ {}[/bold white] "
+        "[dim](승리 시 현재 레벨 이상 클리어하면 다음 레벨 해금)[/dim]").format(unlocked)
     )
     console.print(
-        "[bold white]주요 규칙: ASC 1(+5 페널티), ASC 3(제한시간 단축), ASC 5(시작 TRACE 20), "
+        tr("[bold white]주요 규칙: ASC 1(+5 페널티), ASC 3(제한시간 단축), ASC 5(시작 TRACE 20), "
         "ASC 10+(상점가↑/보상↓/보스 강화), ASC 18+(보스 멀티 페이즈), "
-        "ASC 20(보스 페이즈 명령 잠금/시나리오 변조)[/bold white]\n"
+        "ASC 20(보스 페이즈 명령 잠금/시나리오 변조)[/bold white]\n")
     )
 
     choices = [str(i) for i in range(unlocked + 1)]
     selected = int(
         Prompt.ask(
-            "[bold white]각성 레벨을 선택하세요[/bold white]",
+            tr("[bold white]각성 레벨을 선택하세요[/bold white]"),
             choices=choices,
             default=str(unlocked),
         )
     )
-    console.print(f"[bold cyan]ASCENSION {selected} 선택[/bold cyan]")
+    console.print(tr("[bold cyan]ASCENSION {} 선택[/bold cyan]").format(selected))
     wait_for_enter()
     return selected
 
@@ -271,7 +286,7 @@ def run_shop(save_data: dict[str, Any], slot: int = 0) -> None:
             perk_desc_map=PERK_DESC_MAP,
         )
         choice = Prompt.ask(
-            "[bold green]구매할 특성 번호를 선택하세요 (0: 로비 복귀)[/bold green]",
+            tr("[bold green]구매할 특성 번호를 선택하세요 (0: 로비 복귀)[/bold green]"),
             choices=valid_choices,
             default="0",
         )
@@ -284,13 +299,13 @@ def run_shop(save_data: dict[str, Any], slot: int = 0) -> None:
         perk_price = PERK_PRICES.get(perk_key, 999999)
 
         if save_data["perks"].get(perk_key, False):
-            console.print("[bold yellow]이미 구매한 특성입니다.[/bold yellow]")
+            console.print(tr("[bold yellow]이미 구매한 특성입니다.[/bold yellow]"))
             wait_for_enter()
             continue
 
         if save_data["data_fragments"] < perk_price:
             console.print(
-                f"[bold red]데이터 조각이 부족합니다. (필요: {perk_price})[/bold red]"
+                tr("[bold red]데이터 조각이 부족합니다. (필요: {})[/bold red]").format(perk_price)
             )
             wait_for_enter()
             continue
@@ -303,7 +318,7 @@ def run_shop(save_data: dict[str, Any], slot: int = 0) -> None:
 
         try:
             _save()
-            console.print(f"[bold green]특성 구매 완료: {perk_label}[/bold green]")
+            console.print(tr("[bold green]특성 구매 완료: {}[/bold green]").format(tr(perk_label)))
         except OSError as exc:
             save_data["data_fragments"] = prev_fragments
             save_data["perks"][perk_key] = prev_owned
@@ -322,7 +337,7 @@ def select_save_slot() -> int:
     render_save_slot_selection(slots_info)
     choices = [str(s) for s in range(1, SAVE_SLOT_COUNT + 1)]
     choice = Prompt.ask(
-        "[bold green]슬롯을 선택하세요[/bold green]",
+        tr("[bold green]슬롯을 선택하세요[/bold green]"),
         choices=choices,
         default="1",
     )
@@ -344,23 +359,23 @@ def select_theme(save_data: dict[str, Any], slot: int = 0) -> None:
     render_logo()
     current = get_current_theme_name()
     current_label = THEME_LABEL_MAP.get(current, current)
-    console.print(f"[bold cyan]현재 테마: {current_label}[/bold cyan]\n")
+    console.print(tr("[bold cyan]현재 테마: {}[/bold cyan]\n").format(tr(current_label)))
     theme_lines = "\n".join(
-        f"  [bold white]{key}[/bold white] — {label}"
+        f"  [bold white]{key}[/bold white] - {tr(label)}"
         for key, label in THEME_LABEL_MAP.items()
     )
     console.print(Panel(theme_lines, title="THEME SELECTION", title_align="left", border_style="cyan"))
     console.print()
     choices = list(THEME_LABEL_MAP.keys())
     choice = Prompt.ask(
-        "[bold green]테마를 선택하세요[/bold green]",
+        tr("[bold green]테마를 선택하세요[/bold green]"),
         choices=choices,
         default=current,
     )
     save_data["theme"] = choice
     set_theme(choice)
     chosen_label = THEME_LABEL_MAP.get(choice, choice)
-    console.print(f"[bold green]테마 변경 완료: {chosen_label}[/bold green]")
+    console.print(tr("[bold green]테마 변경 완료: {}[/bold green]").format(tr(chosen_label)))
     try:
         if slot > 0:
             save_game_slot(save_data, slot)
@@ -386,10 +401,10 @@ def select_language(save_data: dict[str, Any], slot: int = 0) -> None:
     render_logo()
     current = get_language()
     current_label = LANGUAGE_LABEL_MAP.get(current, current)
-    console.print(t("language.current", label=current_label) + "\n")
+    console.print(t("language.current", label=tr(current_label)) + "\n")
 
     lang_lines = "\n".join(
-        f"  [bold white]{code}[/bold white] — {label}"
+        f"  [bold white]{code}[/bold white] - {tr(label)}"
         for code, label in LANGUAGE_LABEL_MAP.items()
         if code in SUPPORTED_LANGUAGES
     )
@@ -404,8 +419,10 @@ def select_language(save_data: dict[str, Any], slot: int = 0) -> None:
     )
     set_i18n_language(choice)
     save_data["language"] = choice
+    global fixed_language
+    fixed_language = None  # the choice made here wins over --lang
     chosen_label = LANGUAGE_LABEL_MAP.get(choice, choice)
-    console.print(t("language.changed", label=chosen_label))
+    console.print(t("language.changed", label=tr(chosen_label)))
     try:
         if slot > 0:
             save_game_slot(save_data, slot)
@@ -441,11 +458,14 @@ def run_lobby_loop(
             console.print(f"[bold red]{exc}[/bold red]")
 
     while True:
+        is_new = not _get_slot_save_path(current_slot).exists()
         save_data = load_save_slot(current_slot)
+        if is_new:
+            save_data["language"] = get_language()
 
         # 세이브에 저장된 테마와 언어를 로드해 UI에 반영한다
         set_theme(save_data.get("theme", "default"))
-        set_i18n_language(save_data.get("language", "ko"))
+        set_i18n_language(fixed_language or save_data.get("language", "en"))
 
         # 첫 실행(tutorial_completed=False) 시 자동으로 튜토리얼 진입
         if not save_data.get("tutorial_completed", False):
@@ -471,8 +491,10 @@ def run_lobby_loop(
         )
 
         if menu_choice == "1":
-            selected_class = select_diver_class()
-            selected_ascension = select_ascension_level(save_data)
+            selected_class = screen(select_diver_class)
+            selected_ascension = screen(select_ascension_level, save_data) if selected_class else None
+            if selected_ascension is None:
+                continue
             correct_answers, is_victory, result, node_difficulties_cleared, run_stats = game_session_fn(
                 save_data["perks"],
                 save_data,
@@ -491,6 +513,8 @@ def run_lobby_loop(
                 reward,
                 selected_ascension,
             )
+            if save_data["perks"].get("fragment_amplifier"):
+                reward = int(reward * 1.2)
             save_data["data_fragments"] += reward
 
             campaign_gain = 0
@@ -548,6 +572,7 @@ def run_lobby_loop(
 
             _save(save_data)
 
+            start_pages()
             if result == "shutdown":
                 console.print(f"[bold red]{t('lobby.shutdown_msg')}[/bold red]")
             elif result == "victory":
@@ -562,33 +587,35 @@ def run_lobby_loop(
                 is_victory=is_victory,
                 trace_final=run_stats.get("trace_final", -1),
             )
+            if save_data["perks"].get("fragment_amplifier"):
+                console.print(tr("[bold green][FRAGMENT AMPLIFIER] 파편 보상 +20% 포함[/bold green]"))
             if reward_mult < 1.0 and reward_before_asc != reward:
                 console.print(
-                    f"[bold yellow][ASCENSION TAX] 보상 배율 ×{reward_mult:.2f} 적용: "
-                    f"{reward_before_asc} -> {reward}[/bold yellow]"
+                    tr("[bold yellow][ASCENSION TAX] 보상 배율 ×{:.2f} 적용: "
+                    "{} -> {}[/bold yellow]").format(reward_mult, reward_before_asc, reward)
                 )
 
             campaign_snapshot = get_campaign_progress_snapshot(campaign_update["campaign"])
             class_victories = campaign_snapshot["class_victories"]
             console.print(
-                f"[bold #00FFFF][SYSTEM LOG] 캠페인 점수 +{campaign_gain} "
-                f"→ {campaign_snapshot['points']}/{CAMPAIGN_CLEAR_POINTS}[/bold #00FFFF]"
+                tr("[bold #00FFFF][SYSTEM LOG] 캠페인 점수 +{} "
+                "→ {}/{}[/bold #00FFFF]").format(campaign_gain, campaign_snapshot['points'], CAMPAIGN_CLEAR_POINTS)
             )
             console.print(
-                f"[bold #00FFFF][SYSTEM LOG] 캠페인 승리: "
-                f"{campaign_snapshot['victories']}/{CAMPAIGN_CLEAR_TOTAL_VICTORIES}[/bold #00FFFF]"
+                tr("[bold #00FFFF][SYSTEM LOG] 캠페인 승리: "
+                "{}/{}[/bold #00FFFF]").format(campaign_snapshot['victories'], CAMPAIGN_CLEAR_TOTAL_VICTORIES)
             )
             console.print(
-                "[bold #00FFFF][SYSTEM LOG] 클래스 숙련: "
-                f"ANALYST {class_victories.get('ANALYST', 0)}/{CAMPAIGN_CLEAR_CLASS_VICTORIES} | "
-                f"GHOST {class_victories.get('GHOST', 0)}/{CAMPAIGN_CLEAR_CLASS_VICTORIES} | "
-                f"CRACKER {class_victories.get('CRACKER', 0)}/{CAMPAIGN_CLEAR_CLASS_VICTORIES}"
-                "[/bold #00FFFF]"
+                tr("[bold #00FFFF][SYSTEM LOG] 클래스 숙련: "
+                "ANALYST {}/{} | "
+                "GHOST {}/{} | "
+                "CRACKER {}/{}"
+                "[/bold #00FFFF]").format(class_victories.get('ANALYST', 0), CAMPAIGN_CLEAR_CLASS_VICTORIES, class_victories.get('GHOST', 0), CAMPAIGN_CLEAR_CLASS_VICTORIES, class_victories.get('CRACKER', 0), CAMPAIGN_CLEAR_CLASS_VICTORIES)
             )
             if campaign_update["just_cleared"]:
                 render_alert(
-                    "TRUE ENDING UNLOCKED - 100H CAMPAIGN CLEAR\n"
-                    "ARGOS CORE 완전 침묵. 장기 침투 작전 종료."
+                    tr("TRUE ENDING UNLOCKED - 100H CAMPAIGN CLEAR\n"
+                    "ARGOS CORE 완전 침묵. 장기 침투 작전 종료.")
                 )
 
             # ── 엔딩 / 업적 평가 및 표시 ─────────────────────────────────────
@@ -619,14 +646,10 @@ def run_lobby_loop(
                 if triggered_ending:
                     is_new_ending = record_ending_unlock(save_data, triggered_ending.ending_id)
                     render_ending(triggered_ending, is_new=is_new_ending)
-                    # 엔딩 해금 후 most_seen_ending 갱신
-                    update_run_stats(
-                        save_data=save_data,
-                        is_victory=is_victory,
-                        final_trace=run_stats.get("trace_final", 100),
-                        ascension_level=selected_ascension,
-                        ending_id=triggered_ending.ending_id,
-                    )
+                    # 엔딩을 기록에 남기고 most_seen_ending 갱신 (런 수는 이미 세었다)
+                    save_data["run_history"][-1]["ending_id"] = triggered_ending.ending_id
+                    seen = Counter(run["ending_id"] for run in save_data["run_history"] if run.get("ending_id"))
+                    save_data["stats"]["most_seen_ending"] = seen.most_common(1)[0][0]
                     _save(save_data)
 
                 newly_unlocked = evaluate_achievements(save_data, run_summary)
@@ -637,15 +660,15 @@ def run_lobby_loop(
             # ── 리더보드 순위권 진입 알림 ─────────────────────────────────────
             if new_rank is not None:
                 render_alert(
-                    f"🏆 LOCAL LEADERBOARD #{new_rank} 진입!\n"
-                    f"기록 화면 [5]에서 전체 리더보드를 확인하세요."
+                    tr("🏆 LOCAL LEADERBOARD #{} 진입!\n"
+                    "기록 화면 [5]에서 전체 리더보드를 확인하세요.").format(new_rank)
                 )
 
-            wait_for_enter(t("records.press_enter"))
+            show_pages(t("records.press_enter"))
             continue
 
         if menu_choice == "2":
-            run_shop(save_data, slot=current_slot)
+            screen(run_shop, save_data, slot=current_slot)
             continue
 
         if menu_choice == "3":
@@ -654,6 +677,7 @@ def run_lobby_loop(
 
         if menu_choice == "4":
             daily_challenge_fn(save_data)
+            _save(save_data)
             continue
 
         if menu_choice == "5":
@@ -667,13 +691,14 @@ def run_lobby_loop(
             lb_snap = get_leaderboard(save_data)
             profile_snap = get_diver_profile(save_data)
             progress_snap = get_locked_progress_entries(save_data, top_n=5)
+            start_pages()
             render_records_screen(
                 ach_snap, end_snap, camp_snap, daily_snap, stats_snap,
                 run_history=history, personal_records=rec_snap,
                 leaderboard=lb_snap, diver_profile=profile_snap,
                 achievement_progress=progress_snap,
             )
-            wait_for_enter(t("records.press_enter"))
+            show_pages(t("records.press_enter"))
             continue
 
         if menu_choice == "6":
@@ -688,21 +713,21 @@ def run_lobby_loop(
             continue
 
         if menu_choice == "8":
-            select_theme(save_data, slot=current_slot)
+            screen(select_theme, save_data, slot=current_slot)
             continue
 
         if menu_choice == "9":
-            select_language(save_data, slot=current_slot)
+            screen(select_language, save_data, slot=current_slot)
             continue
 
         if menu_choice == "a":
-            default_path = "leaderboard_export.json"
+            default_path = _leaderboard_file()
             out_path = Prompt.ask(
                 f"[bold white]{t('lb.export.prompt')}[/bold white]",
                 default=default_path,
             )
             try:
-                export_leaderboard(save_data, out_path)
+                export_leaderboard(save_data, os.path.expanduser(out_path))
                 console.print(f"[bold green]{t('lb.export.success', path=out_path)}[/bold green]")
             except OSError as exc:
                 console.print(f"[bold red]{t('lb.export.fail', err=str(exc))}[/bold red]")
@@ -712,10 +737,10 @@ def run_lobby_loop(
         if menu_choice == "b":
             in_path = Prompt.ask(
                 f"[bold white]{t('lb.import.prompt')}[/bold white]",
-                default="leaderboard_export.json",
+                default=_leaderboard_file(),
             )
             try:
-                stats = import_leaderboard(in_path, save_data)
+                stats = import_leaderboard(os.path.expanduser(in_path), save_data)
                 _save(save_data)
                 console.print(
                     f"[bold green]{t('lb.import.success', added=stats['added'], skipped=stats['skipped'], total=stats['total'])}[/bold green]"

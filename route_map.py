@@ -3,6 +3,8 @@
 import random
 from enum import Enum
 
+from lang import tr
+
 
 class NodeType(str, Enum):
     """런 내 노드 타입."""
@@ -37,7 +39,7 @@ _TYPE_DESCS: dict[NodeType, str] = {
     NodeType.NORMAL: "표준 해킹 분석. 로그에서 모순을 찾아라.",
     NodeType.SHOP: "데이터 조각으로 임시 강화를 구매한다.",
     NodeType.REST: "추적도 20% 감소. 잠시 숨을 고른다.",
-    NodeType.ELITE: "강화된 ARGOS 방벽. 페널티 ×1.5, 보상 ×1.5.",
+    NodeType.ELITE: "강화된 ARGOS 방벽. 페널티 ×1.5, 클리어 시 아티팩트.",
     NodeType.BOSS: "최종 방벽 — NIGHTMARE 프로토콜 활성화.",
     NodeType.MYSTERY: "정체불명 시스템 이벤트. 개입 여부를 선택하라.",
 }
@@ -86,12 +88,12 @@ def build_route_choices(num_choices: int) -> list[tuple[NodeType, NodeType]]:
 
 def get_label(node_type: NodeType) -> str:
     """노드 타입의 한국어 레이블을 반환한다."""
-    return _TYPE_LABELS.get(node_type, str(node_type))
+    return tr(_TYPE_LABELS.get(node_type, str(node_type)))
 
 
 def get_desc(node_type: NodeType) -> str:
     """노드 타입의 효과 설명을 반환한다."""
-    return _TYPE_DESCS.get(node_type, "")
+    return tr(_TYPE_DESCS.get(node_type, ""))
 
 
 def get_style(node_type: NodeType) -> str:

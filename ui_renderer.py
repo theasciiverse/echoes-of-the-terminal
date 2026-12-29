@@ -1,6 +1,7 @@
 """Rich 기반 터미널 UI 렌더링 유틸리티 모듈."""
 
 import random
+import re
 import time
 from typing import Any
 
@@ -9,10 +10,15 @@ from daily_challenge import get_performance_grade as _get_daily_grade
 from achievement_progress import format_progress_bar, get_locked_progress_entries
 from constants import BUILD_DATE, VERSION
 from i18n import t
+from lang import english, saved, spoken, tr
+from prompts import Prompt, next_page
+from session_log import log
 from theme_system import THEMES, get_theme_styles
 
-from rich.columns import Columns
+from rich import box
+from rich.cells import cell_len
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
@@ -49,14 +55,59 @@ def set_argos_taunts(taunts: dict[str, list[str]]) -> None:
     _ARGOS_TAUNTS = taunts if isinstance(taunts, dict) else {}
 
 
-def wait_for_enter(message: str = "계속하려면 Enter를 누르세요") -> None:
+def wait_for_enter(message: str = "") -> None:
     """화면 전환 전 사용자의 확인 입력을 받는다."""
-    from rich.prompt import Prompt
-    Prompt.ask(f"[bold white]{message}[/bold white]", default="")
+    Prompt.ask(f"[bold white]{message or tr('계속하려면 Enter를 누르세요')}[/bold white]", default="", show_default=False)
+
+
+# ── 창 크기 ───────────────────────────────────────────────────────────────────
+
+def small() -> bool:
+    """Upstream's screens need about 100 columns and 45 rows; anything smaller gets
+    the compact ones, which fit 80 x 24."""
+    return console.width < 102 or console.height < 45
+
+
+def _fit(table: Table) -> Table:
+    """A table without its frame in small windows."""
+    if small():
+        table.box = box.SIMPLE_HEAD
+        table.show_edge = False
+        table.padding = (0, 1, 0, 0)
+        for column in table.columns:
+            column.width = None
+    return table
+
+
+def start_pages() -> None:
+    """What is printed from here on waits for show_pages()."""
+    console.begin_capture()
+
+
+def show_pages(last_message: str) -> None:
+    """Shows it, a window at a time."""
+    lines = console.end_capture().rstrip("\n").split("\n")
+    rows = max(8, console.height - 2)
+    while len(lines) > rows:
+        _show(lines[:rows])
+        lines = lines[rows:]
+        if not next_page(f"[bold white]{tr('다음 페이지: Enter, 건너뛰기: q')}[/bold white]"):
+            return
+    _show(lines)
+    wait_for_enter(last_message)
+
+
+def _show(lines: list[str]) -> None:
+    for line in lines:
+        console.print(Text.from_ansi(line), no_wrap=True, overflow="ignore", crop=False, highlight=False, soft_wrap=True)
 
 
 def render_logo() -> None:
     """게임 시작 또는 노드 진입 시 로고를 출력한다."""
+    if small():
+        console.print(f"[bold green]ECHOES OF THE TERMINAL[/bold green]  [dim]v{VERSION}[/dim]", highlight=False)
+        console.print()
+        return
     logo = r"""
  _____      _                      ___       _   _          _____                   _             _
 | ____| ___| |__   ___   ___  ___|_ _|_ __ | |_| |__   ___|_   _|__ _ __ _ __ ___ (_)_ __   __ _| |
@@ -72,28 +123,67 @@ def render_logo() -> None:
     console.print()
 
 
+_typing = True
+
+
+def set_typing(on: bool) -> None:
+    global _typing
+    _typing = on
+
+
+def _delay(delay: float) -> float:
+    # English needs about twice the letters for the same text
+    return delay / 2 if english() else delay
+
+
+def typing_time(text: str, delay: float = 0.02) -> float:
+    """With --no-typing: the seconds the text would have taken, which the clock gives back."""
+    return 0.0 if _typing else len(text) * _delay(delay)
+
+
+def wrap(text: str, width: int) -> list[str]:
+    """Breaks lines between words; Korean letters are two cells wide."""
+    rows: list[str] = []
+    for line in text.split("\n"):
+        indent = re.match(r"\s*(?:[-*•]\s+)?", line).end()
+        row = ""
+        for word in re.findall(r"\s*\S+", line):
+            if row and cell_len(row + word) > width:
+                rows.append(row)
+                row = " " * indent + word.lstrip()
+            else:
+                row += word
+            while cell_len(row) > width:
+                cut = next(n for n in range(len(row), 0, -1) if cell_len(row[:n]) <= width)
+                rows.append(row[:cut])
+                row = row[cut:]
+        rows.append(row)
+    return rows
+
+
 def type_text(text: str, style: str = "white", delay: float = 0.02) -> None:
     """
-    텍스트를 한 글자씩 출력하여 터미널 타이핑 효과를 만든다.
+    텍스트를 한 글자씩 출력하여 터미널 타이핑 효과를 만든다. Ctrl+C는 나머지를 한 번에 보여준다.
 
     Args:
         text: 출력할 원문 텍스트
         style: Rich 스타일 문자열
         delay: 글자당 지연 시간(초)
     """
-    # 줄바꿈 문자는 별도 처리해 줄 구조를 깨지 않도록 하고,
-    # 일반 문자는 end=""로 이어붙여 실제 타이핑처럼 보이게 만든다.
-    for char in text:
-        if char == "\n":
-            console.print()
-        else:
-            # 로그 원문에는 '[' 같은 문자가 많아 Rich 마크업 파싱 충돌이 날 수 있으므로
-            # 문자 단위 출력에서는 마크업/하이라이팅을 비활성화해 원문 그대로 출력한다.
-            console.print(char, style=style, end="", markup=False, highlight=False)
-        time.sleep(delay)
-
-    # 한 블록 출력이 끝난 뒤 가독성을 위해 마지막 줄바꿈을 추가한다.
-    console.print()
+    log.debug("text %r", text)
+    delay = _delay(delay) if _typing else 0
+    for row in wrap(text, min(console.width, 100) - 1):
+        # 로그 원문에는 '[' 같은 문자가 많아 Rich 마크업 파싱 충돌이 날 수 있으므로
+        # 마크업/하이라이팅을 비활성화해 원문 그대로 출력한다.
+        done = 0
+        try:
+            while delay and done < len(row):
+                console.print(row[done], style=style, end="", markup=False, highlight=False)
+                done += 1
+                time.sleep(delay)
+        except KeyboardInterrupt:
+            delay = 0
+        console.print(row[done:], style=style, markup=False, highlight=False, soft_wrap=True)
 
 
 def render_save_slot_selection(slots_info: list[dict[str, Any]]) -> None:
@@ -129,7 +219,7 @@ def render_save_slot_selection(slots_info: list[dict[str, Any]]) -> None:
                 last_saved,
             )
 
-    console.print(table)
+    console.print(_fit(table))
     console.print()
 
 
@@ -176,6 +266,14 @@ def render_info_panel(
         time_limit_seconds: 현재 적용 중인 제한 시간(초)
         is_boss: 보스 노드 여부 (True일 경우 경고 강조)
     """
+    if small():
+        status = Text(f"NODE {current_node}/{total_nodes}", style="bold red" if is_boss else "bold green")
+        status.append(f"  TRACE {trace_level}%", style=_trace_style(trace_level))
+        status.append("  " + tr("제한 시간: {}초 (초과 시 추적도 추가 상승)").format(time_limit_seconds),
+                      style="bold #00FFFF")
+        console.print(status)
+        return
+
     status = Text()
     node_label = f"[BOSS] NODE: {current_node}/{total_nodes}" if is_boss else f"NODE: {current_node}/{total_nodes}"
     node_style = "bold red" if is_boss else "bold green"
@@ -183,12 +281,12 @@ def render_info_panel(
     status.append(f"TRACE LEVEL: {trace_level}%\n", style=_trace_style(trace_level))
     # 변주 시스템의 타임 프레셔 규칙을 항상 가시화해 플레이어가 리스크를 인지하게 한다.
     status.append(
-        f"제한 시간: {time_limit_seconds}초 (초과 시 추적도 추가 상승)",
+        tr("제한 시간: {}초 (초과 시 추적도 추가 상승)").format(time_limit_seconds),
         style="bold #00FFFF",
     )
 
     border = "red" if is_boss else "green"
-    title = "⚠ BOSS NODE — NIGHTMARE PROTOCOL" if is_boss else "SYSTEM STATUS"
+    title = "⚠ BOSS NODE: NIGHTMARE PROTOCOL" if is_boss else "SYSTEM STATUS"
     panel = Panel(
         status,
         title=title,
@@ -217,6 +315,9 @@ def render_lobby(
     로비는 현재 보유 재화와 주요 특성 보유 상태, 그리고 메뉴 입력 가이드를 제공한다.
     """
     render_logo()
+    if small():
+        _render_small_lobby(data_fragments, perks, campaign, achievement_snapshot, daily_available)
+        return
 
     # 현재 보유한 특성 수를 요약해 성장 진행도를 직관적으로 보여준다.
     owned_count = sum(1 for is_owned in perks.values() if is_owned)
@@ -276,7 +377,7 @@ def render_lobby(
         )
         unlocked_entries = achievement_snapshot.get("unlocked_entries", [])
         if isinstance(unlocked_entries, list) and unlocked_entries:
-            recent_titles = [str(item.get("title", "")) for item in unlocked_entries[-3:] if isinstance(item, dict)]
+            recent_titles = [tr(str(item.get("title", ""))) for item in unlocked_entries[-3:] if isinstance(item, dict)]
             achievement_text.append(
                 t("lobby.achievement.recent", items=" | ".join(recent_titles)),
                 style="bold white",
@@ -315,6 +416,50 @@ def render_lobby(
     )
 
 
+def _render_small_lobby(
+    data_fragments: int,
+    perks: dict[str, bool],
+    campaign: dict[str, Any] | None,
+    achievement_snapshot: dict[str, Any] | None,
+    daily_available: bool,
+) -> None:
+    """The lobby's texts in 17 rows."""
+    console.print(
+        f"[bold green]{t('lobby.status.fragments', count=data_fragments)}[/bold green]   "
+        + t("lobby.status.perks", owned=sum(map(bool, perks.values())), total=len(perks)),
+        highlight=False,
+    )
+    if campaign:
+        wins = campaign.get("class_victories", {})
+        state = "lobby.campaign.status_clear" if campaign.get("cleared") else "lobby.campaign.status_progress"
+        for row in (
+            [t("lobby.campaign.points", points=f"{campaign.get('points', 0):,}"),
+             t("lobby.campaign.victories", victories=campaign.get("victories", 0))],
+            [t("lobby.campaign.class_victories", analyst=wins.get("ANALYST", 0), ghost=wins.get("GHOST", 0),
+               cracker=wins.get("CRACKER", 0)),
+             t("lobby.campaign.ascension", level=campaign.get("ascension_unlocked", 0))],
+            [t("lobby.campaign.state_label", state=t(state))],
+        ):
+            console.print("   ".join(row), style="cyan", highlight=False)
+    if achievement_snapshot:
+        console.print(
+            t("lobby.achievement.title") + " " + t("lobby.achievement.unlocked",
+                                                    unlocked=achievement_snapshot.get("unlocked_count", 0),
+                                                    total=achievement_snapshot.get("total_count", 0)),
+            style="yellow", highlight=False,
+        )
+    console.print()
+    daily = "lobby.menu.daily_available" if daily_available else "lobby.menu.daily_done"
+    left = ["game_start", "shop", "exit", daily, "records", "tutorial"]
+    right = ["change_slot", "change_theme", "change_language", "lb_export", "lb_import"]
+    grid = Table.grid(padding=(0, 4))
+    for index, name in enumerate(left):
+        key = name if name.startswith("lobby.") else f"lobby.menu.{name}"
+        other = Text(t(f"lobby.menu.{right[index]}")) if index < len(right) else Text()
+        grid.add_row(Text(t(key), style="bold green" if index == 0 else "bold white"), other)
+    console.print(Panel(grid, title=t("lobby.menu.title"), title_align="left", border_style="green"))
+
+
 def render_achievement_unlocks(unlocked_achievements: list[dict[str, str]]) -> None:
     """Render newly unlocked achievements as a settlement panel."""
     if not unlocked_achievements:
@@ -322,8 +467,8 @@ def render_achievement_unlocks(unlocked_achievements: list[dict[str, str]]) -> N
 
     content = Text()
     for entry in unlocked_achievements:
-        title = str(entry.get("title", "")).strip()
-        desc = str(entry.get("desc", "")).strip()
+        title = tr(str(entry.get("title", "")).strip())
+        desc = tr(str(entry.get("desc", "")).strip())
         if not title:
             continue
         content.append(f"- {title}\n", style="bold yellow")
@@ -375,33 +520,33 @@ def render_shop(
             price = perk_prices.get(perk_key, 0)
             owned = perks.get(perk_key, False)
             status_str = f"[bold green]{owned_label}[/bold green]" if owned else not_owned_label
-            table.add_row(menu_num, label, desc, str(price), status_str)
+            table.add_row(menu_num, tr(label), tr(desc), str(price), status_str)
     else:
         # 폴백: 기존 3개 특성 하드코딩
         table.add_row(
             "1",
-            "오류 허용 버퍼",
-            "오답 시 추적도 상승량 15% 감소",
+            tr("오류 허용 버퍼"),
+            tr("오답 시 추적도 상승량 15% 감소"),
             str(perk_prices.get("penalty_reduction", 50)),
             owned_label if perks.get("penalty_reduction", False) else not_owned_label,
         )
         table.add_row(
             "2",
-            "타임 익스텐션",
-            "입력 제한 시간 30초 → 40초",
+            tr("타임 익스텐션"),
+            tr("입력 제한 시간 30초 → 40초"),
             str(perk_prices.get("time_extension", 30)),
             owned_label if perks.get("time_extension", False) else not_owned_label,
         )
         table.add_row(
             "3",
-            "글리치 필터",
-            "Hard 글리치 마스킹 단어 수 1개로 완화",
+            tr("글리치 필터"),
+            tr("Hard 글리치 마스킹 단어 수 1개로 완화"),
             str(perk_prices.get("glitch_filter", 20)),
             owned_label if perks.get("glitch_filter", False) else not_owned_label,
         )
 
     table.add_row("0", t("shop.back"), t("shop.back_desc"), "-", "-")
-    console.print(table)
+    console.print(_fit(table))
 
 
 def render_settlement_log(
@@ -448,10 +593,19 @@ def render_class_selection(class_profiles: list[Any]) -> None:
         "CRACKER": "bold magenta",
     }
 
-    console.print(f"[bold white]{t('class.selection.header')}[/bold white]")
+    if not small():
+        console.print(f"[bold white]{t('class.selection.header')}[/bold white]")
     console.print(f"[bold white]{t('class.selection.prompt')}[/bold white]\n")
 
-    for idx, profile in enumerate(class_profiles, start=1):
+    for idx, profile in enumerate(map(spoken, class_profiles), start=1):
+        if small():
+            console.print(Text(f"[{idx}] {profile.diver_class.value}", style=class_styles[profile.diver_class.value])
+                          + Text(f"  {profile.tagline}", style="italic white"))
+            for passive in profile.passives:
+                console.print(f"  • {passive}", markup=False, highlight=False)
+            console.print(Text(f"  {profile.active_name}: ", style="bold #00FFFF") + Text(profile.active_desc, "white"))
+            console.print()
+            continue
         style = class_styles.get(profile.diver_class.value, "bold white")
 
         content = Text()
@@ -470,7 +624,8 @@ def render_class_selection(class_profiles: list[Any]) -> None:
         )
         console.print(panel)
 
-    console.print()
+    if not small():
+        console.print()
 
 
 def render_artifact_selection(
@@ -493,9 +648,9 @@ def render_artifact_selection(
     console.print(
         f"\n[bold magenta]━━━ ARTIFACT REWARD [{source} CLEAR] ━━━[/bold magenta]"
     )
-    console.print("[bold white]아티팩트를 하나 선택하세요.[/bold white]\n")
+    console.print(tr("[bold white]아티팩트를 하나 선택하세요.[/bold white]\n"))
 
-    for idx, art in enumerate(artifacts, start=1):
+    for idx, art in enumerate(map(spoken, artifacts), start=1):
         style = rarity_styles.get(art.rarity, "bold white")
         content = Text()
         content.append(f"[{art.rarity}] ", style=style)
@@ -527,7 +682,7 @@ def render_artifact_hud(artifacts: list[Any]) -> None:
     parts = []
     for art in artifacts:
         style = rarity_styles.get(art.rarity, "white")
-        parts.append(f"[{style}]{art.name}[/{style}]")
+        parts.append(f"[{style}]{tr(art.name)}[/{style}]")
     console.print("ARTIFACTS: " + "  │  ".join(parts))
     console.print()
 
@@ -577,13 +732,25 @@ def render_route_choice(
     right_content.append(right_label + "\n", style="bold white")
     right_content.append(right_desc, style="white")
 
-    left_panel = Panel(left_content, title="[A] 왼쪽 경로", border_style="yellow")
-    right_panel = Panel(right_content, title="[B] 오른쪽 경로", border_style="cyan")
-    console.print(Columns([left_panel, right_panel]))
+    left_panel = Panel(left_content, title=tr("[A] 왼쪽 경로"), border_style="yellow")
+    right_panel = Panel(right_content, title=tr("[B] 오른쪽 경로"), border_style="cyan")
+    both = Table.grid(expand=True, padding=(0, 1))
+    both.add_column(ratio=1)
+    both.add_column(ratio=1)
+    both.add_row(left_panel, right_panel)
+    console.print(both, width=min(console.width, 100))
     console.print()
 
 
-def print_argos_message(category: str) -> None:
+def render_explanation(scenario: dict[str, Any]) -> None:
+    """Why it couldn't be true, once a case is solved."""
+    text = Text(str(scenario.get("logical_flaw_explanation", "")).strip())
+    if text:
+        console.print(Panel(text, title=tr("모순: {}").format(scenario.get("target_keyword", "")),
+                            title_align="left", border_style="green", width=min(console.width, 100)))
+
+
+def print_argos_message(category: str, at_once: bool = False) -> None:
     """
     아르고스 개입 대사를 출력한다.
 
@@ -596,24 +763,24 @@ def print_argos_message(category: str) -> None:
     else:
         candidates = []
 
-    line = random.choice(candidates) if candidates else _FALLBACK_ARGOS_MESSAGE
+    line = tr(random.choice(candidates) if candidates else _FALLBACK_ARGOS_MESSAGE)
     # 위압감을 위해 기본 타이핑보다 느린 속도로 출력한다.
-    type_text(f"[ARGOS] {line}", style="bold #FF073A", delay=0.035)
+    type_text(f"[ARGOS] {line}", style="bold #FF073A", delay=0 if at_once else 0.035)
 
 
 def render_daily_challenge_intro(date_str: str, already_played: bool) -> None:
     """데일리 챌린지 진입 화면을 렌더링한다."""
-    title = f"DAILY CHALLENGE — {date_str}"
+    title = f"DAILY CHALLENGE: {date_str}"
     if already_played:
         body = Text()
-        body.append("오늘 챌린지는 이미 완료했습니다.\n", style="bold yellow")
-        body.append("결과는 히스토리에서 확인할 수 있습니다.\n", style="white")
-        body.append("내일 다시 도전하세요.", style="dim white")
+        body.append(tr("오늘 챌린지는 이미 완료했습니다.\n"), style="bold yellow")
+        body.append(tr("결과는 히스토리에서 확인할 수 있습니다.\n"), style="white")
+        body.append(tr("내일 다시 도전하세요."), style="dim white")
     else:
         body = Text()
-        body.append("오늘의 특수 임무가 발령되었습니다.\n", style="bold green")
-        body.append("모든 플레이어 동일 시드 — 공정한 하루 한 번의 기회.\n", style="white")
-        body.append("보상 배율 ×1.5 적용. 실패해도 데이터는 누적됩니다.", style="bold cyan")
+        body.append(tr("오늘의 특수 임무가 발령되었습니다.\n"), style="bold green")
+        body.append(tr("모든 플레이어 동일 시드 — 공정한 하루 한 번의 기회.\n"), style="white")
+        body.append(tr("보상 배율 ×1.5 적용. 실패해도 데이터는 누적됩니다."), style="bold cyan")
     console.print(Panel(body, title=title, title_align="left", border_style="cyan"))
 
 
@@ -629,19 +796,19 @@ def render_daily_result(
 ) -> None:
     """데일리 챌린지 결과 패널을 렌더링한다."""
     content = Text()
-    content.append("결과: ", style="white")
+    content.append(tr("결과: "), style="white")
     content.append("CORE BREACHED\n" if is_victory else "SYSTEM SHUTDOWN\n",
                    style="bold green" if is_victory else "bold red")
-    content.append(f"점수:        {score:,}\n", style="bold yellow")
-    content.append(f"클리어 노드: {correct_answers}\n", style="white")
-    content.append(f"최종 추적도: {trace_final}%\n", style="white")
-    content.append(f"클래스:      {class_key}\n", style="white")
-    content.append(f"연속 플레이: {streak}일\n", style="bold cyan")
+    content.append(tr("점수:        {:,}\n").format(score), style="bold yellow")
+    content.append(tr("클리어 노드: {}\n").format(correct_answers), style="white")
+    content.append(tr("최종 추적도: {}%\n").format(trace_final), style="white")
+    content.append(tr("클래스:      {}\n").format(class_key), style="white")
+    content.append(tr("연속 플레이: {}일\n").format(streak), style="bold cyan")
     if score >= best_score:
-        content.append("★ 베스트 기록 갱신!\n", style="bold yellow")
+        content.append(tr("★ 베스트 기록 갱신!\n"), style="bold yellow")
     console.print(Panel(
         content,
-        title=f"DAILY RESULT — {date_str}",
+        title=f"DAILY RESULT: {date_str}",
         title_align="left",
         border_style="yellow" if is_victory else "red",
     ))
@@ -653,7 +820,7 @@ def render_daily_history(history: list[dict[str, Any]]) -> None:
     최신 14개 항목을 최신순으로 표시하며, 각 행에 점수 분포를 시각 바로 표현한다.
     """
     if not history:
-        console.print("[dim white]데일리 챌린지 히스토리가 없습니다.[/dim white]")
+        console.print(tr("[dim white]데일리 챌린지 히스토리가 없습니다.[/dim white]"))
         return
 
     _GRADE_STYLE: dict[str, str] = {
@@ -674,12 +841,12 @@ def render_daily_history(history: list[dict[str, Any]]) -> None:
         header_style="bold cyan",
         show_lines=False,
     )
-    table.add_column("날짜", style="white", width=12)
-    table.add_column("결과", width=6)
-    table.add_column("점수 분포", width=_BAR_WIDTH + 2)
-    table.add_column("점수", style="bold yellow", justify="right", width=8)
-    table.add_column("등급", justify="center", width=4)
-    table.add_column("오답", justify="center", width=4)
+    table.add_column(tr("날짜"), style="white", width=12)
+    table.add_column(tr("결과"), width=6)
+    table.add_column(tr("점수 분포"), width=_BAR_WIDTH + 2)
+    table.add_column(tr("점수"), style="bold yellow", justify="right", width=8)
+    table.add_column(tr("등급"), justify="center", width=4)
+    table.add_column(tr("오답"), justify="center", width=4)
 
     for entry in recent:
         score = int(entry.get("score", 0))
@@ -704,7 +871,7 @@ def render_daily_history(history: list[dict[str, Any]]) -> None:
             grade_text,
             str(wrong),
         )
-    console.print(table)
+    console.print(_fit(table))
 
 
 def render_ending(ending: Any, is_new: bool = True) -> None:
@@ -715,14 +882,12 @@ def render_ending(ending: Any, is_new: bool = True) -> None:
         ending: Ending 데이터클래스 인스턴스
         is_new: True면 '첫 해금' 배너를 추가로 출력한다.
     """
-    import time as _time
-
+    ending = spoken(ending)
     console.print()
     if is_new:
         console.print(
-            f"  [bold yellow]★ 새로운 엔딩 해금: {ending.ending_id} ★[/bold yellow]"
+            tr("  [bold yellow]★ 새로운 엔딩 해금: {} ★[/bold yellow]").format(ending.title)
         )
-        _time.sleep(0.5)
 
     content = Text(justify="center")
     content.append("\n")
@@ -751,16 +916,24 @@ def render_endings_gallery(snapshot: dict[str, Any]) -> None:
         header_style="bold white",
     )
     table.add_column("ID", style="dim white", width=16)
-    table.add_column("제목", style="bold", width=20)
-    table.add_column("조건", style="white", width=30)
-    table.add_column("상태", justify="center", width=8)
+    table.add_column(tr("제목"), style="bold", width=20)
+    table.add_column(tr("조건"), style="white", width=30)
+    table.add_column(tr("상태"), justify="center", width=8)
 
     condition_map: dict[str, str] = {
-        "TRUE_END": "캠페인 100% 클리어 후 승리",
-        "ASCENSION_END": "Ascension 20 승리",
-        "GHOST_END": "추적도 10% 이하로 승리",
-        "ANALYST_END": "오답·타임아웃 0회 + 6노드 이상 클리어",
-        "SURVIVOR_END": "추적도 90% 이상으로 승리",
+        "TRUE_END": tr("캠페인 100% 클리어 후 승리"),
+        "ASCENSION_END": tr("Ascension 20 승리"),
+        "GHOST_END": tr("추적도 10% 이하로 승리"),
+        "ANALYST_END": tr("오답·타임아웃 0회 + 6노드 이상 클리어"),
+        "SURVIVOR_END": tr("추적도 90% 이상으로 승리"),
+        "SPEEDRUN_END": tr("Ascension 10 이상, 오답·타임아웃 0회"),
+        "CRACKER_END": tr("CRACKER로 오답 없이 NIGHTMARE 포함 승리"),
+        "VETERAN_END": tr("Ascension 15 이상, 오답 3회 이상으로 승리"),
+        "MYSTERY_END": tr("MYSTERY 3회 이상 개입, 모두 성공"),
+        "COLLECTOR_END": tr("아티팩트 4종 이상으로 승리"),
+        "COMEBACK_END": tr("추적도 95%에서 60% 이하로 역전 승리"),
+        "PACIFIST_END": tr("특성과 아티팩트 없이 승리"),
+        "PERK_END": tr("특성 10종 이상으로 승리"),
     }
 
     # 미해금은 ??? 처리
@@ -769,10 +942,18 @@ def render_endings_gallery(snapshot: dict[str, Any]) -> None:
         is_unlocked = ending_id in unlocked_ids
         title_str = ending.title if is_unlocked else "???"
         cond_str = condition_map.get(ending_id, "")  if is_unlocked else "???"
-        status_str = "[bold green]해금[/bold green]" if is_unlocked else "[dim white]잠금[/dim white]"
+        status_str = tr("[bold green]해금[/bold green]") if is_unlocked else tr("[dim white]잠금[/dim white]")
         table.add_row(ending_id, title_str, cond_str, status_str)
 
-    console.print(table)
+    if small():
+        table.columns.pop(0)  # the names say the same
+    console.print(_fit(table))
+
+
+def _ending_title(ending_id: Any) -> str:
+    from ending_system import ENDINGS
+    ending = ENDINGS.get(str(ending_id))
+    return ending.title if ending else "-"
 
 
 def render_run_history(run_history: list[dict[str, Any]]) -> None:
@@ -799,7 +980,7 @@ def render_run_history(run_history: list[dict[str, Any]]) -> None:
     table.add_column("ENDING", style="dim white", width=20)
 
     if not run_history:
-        table.add_row("-", "-", "-", "-", "[dim]기록 없음[/dim]", "-", "-", "-", "-")
+        table.add_row("-", "-", "-", "-", tr("[dim]기록 없음[/dim]"), "-", "-", "-", "-")
     else:
         for idx, rec in enumerate(run_history, start=1):
             result = str(rec.get("result", ""))
@@ -828,10 +1009,10 @@ def render_run_history(run_history: list[dict[str, Any]]) -> None:
                 trace_cell,
                 str(rec.get("reward", 0)),
                 str(rec.get("correct_answers", 0)),
-                str(rec.get("ending_id", "")) or "-",
+                _ending_title(rec.get("ending_id", "")),
             )
 
-    console.print(table)
+    console.print(_fit(table))
     console.print()
 
 
@@ -841,13 +1022,13 @@ def render_diver_profile(profile: dict[str, Any]) -> None:
     Args:
         profile: get_diver_profile() 반환값
     """
-    title = str(profile.get("title", "데이터 다이버"))
-    sig_class = str(profile.get("signature_class", "—"))
+    title = tr(str(profile.get("title", "데이터 다이버")))
+    sig_class = str(profile.get("signature_class", "-")).replace("—", "-")
     total_runs = int(profile.get("total_runs", 0))
     win_rate = float(profile.get("win_rate", 0.0))
     avg_trace = float(profile.get("avg_trace", 0.0))
     best_asc = int(profile.get("best_ascension", 0))
-    fav_ending = str(profile.get("favorite_ending", "—"))
+    fav_ending = _ending_title(profile.get("favorite_ending", ""))
     best_score = int(profile.get("best_lb_score", 0))
     ach_count = int(profile.get("achievements_count", 0))
     camp_cleared = bool(profile.get("campaign_cleared", False))
@@ -855,24 +1036,24 @@ def render_diver_profile(profile: dict[str, Any]) -> None:
     content = Text()
     content.append(f"  {title}\n", style="bold #FFD700")
     content.append("\n")
-    content.append(f"  주력 클래스:     ", style="dim white")
+    content.append(tr("  주력 클래스:     "), style="dim white")
     content.append(f"{sig_class}\n", style="bold #00FFFF")
-    content.append(f"  총 런 수:        ", style="dim white")
-    content.append(f"{total_runs}회\n", style="white")
-    content.append(f"  승률:            ", style="dim white")
+    content.append(tr("  총 런 수:        "), style="dim white")
+    content.append(tr("{}회\n").format(total_runs), style="white")
+    content.append(tr("  승률:            "), style="dim white")
     content.append(f"{win_rate:.1f}%\n", style="bold green" if win_rate >= 60 else "white")
-    content.append(f"  평균 추적도:     ", style="dim white")
+    content.append(tr("  평균 추적도:     "), style="dim white")
     content.append(f"{avg_trace:.1f}%\n", style="white")
-    content.append(f"  최고 어센션:     ", style="dim white")
+    content.append(tr("  최고 어센션:     "), style="dim white")
     content.append(f"Asc {best_asc}\n", style="bold magenta" if best_asc >= 10 else "white")
-    content.append(f"  최다 엔딩:       ", style="dim white")
+    content.append(tr("  최다 엔딩:       "), style="dim white")
     content.append(f"{fav_ending}\n", style="dim white")
-    content.append(f"  리더보드 최고점: ", style="dim white")
+    content.append(tr("  리더보드 최고점: "), style="dim white")
     content.append(f"{best_score:,}\n", style="bold yellow" if best_score > 0 else "dim white")
-    content.append(f"  해금 업적:       ", style="dim white")
-    content.append(f"{ach_count}개\n", style="white")
+    content.append(tr("  해금 업적:       "), style="dim white")
+    content.append(tr("{}개\n").format(ach_count), style="white")
     if camp_cleared:
-        content.append("\n  ★ 100H 캠페인 클리어 달성!", style="bold #FFD700")
+        content.append(tr("\n  ★ 100H 캠페인 클리어 달성!"), style="bold #FFD700")
 
     console.print(
         Panel(
@@ -914,7 +1095,7 @@ def render_leaderboard(
     table.add_column("CORRECT", justify="right", width=8)
 
     if not entries:
-        table.add_row("-", "-", "-", "-", "-", "[dim]기록 없음[/dim]", "-", "-", "-")
+        table.add_row("-", "-", "-", "-", "-", tr("[dim]기록 없음[/dim]"), "-", "-", "-")
     else:
         for entry in entries:
             rank = int(entry.get("rank", 0))
@@ -945,7 +1126,7 @@ def render_leaderboard(
                 str(entry.get("correct_answers", 0)),
             )
 
-    console.print(table)
+    console.print(_fit(table))
     console.print()
 
 
@@ -972,14 +1153,14 @@ def render_personal_records(records: list[dict[str, Any]]) -> None:
     table.add_column("BEST CORRECT", justify="right", width=14)
 
     if not records:
-        table.add_row("-", "-", "-", "-", "-", "[dim]기록 없음[/dim]", "-", "-")
+        table.add_row("-", "-", "-", "-", "-", tr("[dim]기록 없음[/dim]"), "-", "-")
     else:
         for rec in records:
             run_count = int(rec.get("run_count", 0))
             victory_count = int(rec.get("victory_count", 0))
             win_pct = (victory_count / run_count * 100) if run_count > 0 else 0.0
             best_trace = rec.get("best_trace")
-            best_trace_cell = f"{best_trace}%" if best_trace is not None else "[dim]—[/dim]"
+            best_trace_cell = f"{best_trace}%" if best_trace is not None else "[dim]-[/dim]"
             table.add_row(
                 str(rec.get("class_key", "-")),
                 str(rec.get("ascension", 0)),
@@ -991,7 +1172,7 @@ def render_personal_records(records: list[dict[str, Any]]) -> None:
                 str(rec.get("best_correct", 0)),
             )
 
-    console.print(table)
+    console.print(_fit(table))
     console.print()
 
 
@@ -1024,13 +1205,13 @@ def render_run_timeline(entry: dict[str, Any]) -> None:
         "timeout": ("⏱", "bold #FF8C00"),
         "artifact": ("◆", "bold magenta"),
         "mystery_engage": ("?", "bold #FFD700"),
-        "mystery_skip": ("—", "dim"),
+        "mystery_skip": ("-", "dim"),
         "rest": ("♥", "bold cyan"),
         "shop": ("$", "bold white"),
     }
 
     if not timeline:
-        tree.add("[dim]타임라인 데이터 없음[/dim]")
+        tree.add(tr("[dim]타임라인 데이터 없음[/dim]"))
     else:
         for ev in timeline:
             event_type = str(ev.get("event", ""))
@@ -1040,7 +1221,7 @@ def render_run_timeline(entry: dict[str, Any]) -> None:
             tree.add(
                 f"[{style}]{icon}[/{style}]  "
                 f"[dim]N{node_num:02d}[/dim]  "
-                f"[{style}]{detail}[/{style}]"
+                f"[{style}]{escape(saved(detail))}[/{style}]"
             )
 
     console.print(tree)
@@ -1079,18 +1260,18 @@ def render_records_screen(
     class_tgt = campaign_snapshot.get("class_target", 120)
 
     cam_content = Text()
-    cam_content.append(f"캠페인 포인트:  {pts:,} / {pts_tgt:,}\n", style="bold #00FFFF")
-    cam_content.append(f"총 승리 수:     {vic} / {vic_tgt}\n", style="white")
+    cam_content.append(tr("캠페인 포인트:  {:,} / {:,}\n").format(pts, pts_tgt), style="bold #00FFFF")
+    cam_content.append(tr("총 승리 수:     {} / {}\n").format(vic, vic_tgt), style="white")
     cam_content.append(
-        f"클래스 숙련:   "
-        f"ANALYST {class_vic.get('ANALYST',0)}/{class_tgt}  "
-        f"GHOST {class_vic.get('GHOST',0)}/{class_tgt}  "
-        f"CRACKER {class_vic.get('CRACKER',0)}/{class_tgt}\n",
+        tr("클래스 숙련:   "
+        "ANALYST {}/{}  "
+        "GHOST {}/{}  "
+        "CRACKER {}/{}\n").format(class_vic.get('ANALYST',0), class_tgt, class_vic.get('GHOST',0), class_tgt, class_vic.get('CRACKER',0), class_tgt),
         style="white",
     )
-    cam_content.append(f"해금된 Ascension: {asc_unlocked}/20\n", style="dim white")
+    cam_content.append(tr("해금된 Ascension: {}/20\n").format(asc_unlocked), style="dim white")
     if campaign_snapshot.get("cleared"):
-        cam_content.append("★ 100H 캠페인 클리어 달성!\n", style="bold #FFD700")
+        cam_content.append(tr("★ 100H 캠페인 클리어 달성!\n"), style="bold #FFD700")
     console.print(Panel(cam_content, title="CAMPAIGN", title_align="left", border_style="cyan"))
 
     # ── 업적 현황 ─────────────────────────────────────────────────────────
@@ -1099,21 +1280,21 @@ def render_records_screen(
     ach_entries = achievement_snapshot.get("unlocked_entries", [])
 
     ach_content = Text()
-    ach_content.append(f"해금: {ach_unlocked} / {ach_total}\n\n", style="bold yellow")
+    ach_content.append(tr("해금: {} / {}\n\n").format(ach_unlocked, ach_total), style="bold yellow")
     for entry in ach_entries:
-        ach_content.append(f"  v {entry.get('title','')}", style="bold green")
-        ach_content.append(f"  --  {entry.get('desc','')}\n", style="dim white")
+        ach_content.append(f"  v {tr(entry.get('title',''))}", style="bold green")
+        ach_content.append(f"  --  {tr(entry.get('desc',''))}\n", style="dim white")
     if ach_unlocked == 0:
-        ach_content.append("  아직 해금된 업적이 없습니다.\n", style="dim white")
+        ach_content.append(tr("  아직 해금된 업적이 없습니다.\n"), style="dim white")
 
     # ── 진행 중인 업적 (locked, 진행률 표시) ───────────────────────────────
     if achievement_progress:
-        ach_content.append("\n진행 중:\n", style="bold #FFD700")
+        ach_content.append(tr("\n진행 중:\n"), style="bold #FFD700")
         for entry in achievement_progress:
             current = int(entry.get("current", 0))
             target = int(entry.get("target", 0))
             bar = format_progress_bar(current, target, width=10)
-            title = str(entry.get("title", ""))
+            title = tr(str(entry.get("title", "")))
             ach_content.append(f"  {bar} ", style="#FFD700")
             ach_content.append(f"{current}/{target}  ", style="bold white")
             ach_content.append(f"{title}\n", style="dim white")
@@ -1127,13 +1308,13 @@ def render_records_screen(
     streak = daily_state.get("streak", 0)
     best = daily_state.get("best_score", 0)
     total_plays = daily_state.get("total_plays", 0)
-    last_date = daily_state.get("last_played_date", "—")
+    last_date = daily_state.get("last_played_date", "") or "-"
 
     daily_content = Text()
-    daily_content.append(f"연속 플레이:    {streak}일\n", style="bold cyan")
-    daily_content.append(f"최고 점수:     {best:,}\n", style="bold yellow")
-    daily_content.append(f"총 플레이:     {total_plays}회\n", style="white")
-    daily_content.append(f"마지막 플레이: {last_date}\n", style="dim white")
+    daily_content.append(tr("연속 플레이:    {}일\n").format(streak), style="bold cyan")
+    daily_content.append(tr("최고 점수:     {:,}\n").format(best), style="bold yellow")
+    daily_content.append(tr("총 플레이:     {}회\n").format(total_plays), style="white")
+    daily_content.append(tr("마지막 플레이: {}\n").format(last_date), style="dim white")
     console.print(Panel(daily_content, title="DAILY CHALLENGE", title_align="left", border_style="cyan"))
 
     # ── 데일리 히스토리 바 차트 ────────────────────────────────────────────────
@@ -1148,15 +1329,15 @@ def render_records_screen(
         win_rate = stats_snapshot.get("win_rate", 0.0)
         avg_trace = stats_snapshot.get("avg_trace", 0.0)
         best_asc = stats_snapshot.get("best_ascension_cleared", 0)
-        most_ending = stats_snapshot.get("most_seen_ending", "") or "—"
+        most_ending = _ending_title(stats_snapshot.get("most_seen_ending", ""))
 
         stat_content = Text()
-        stat_content.append(f"총 런 수:          {total_runs}회\n", style="white")
-        stat_content.append(f"클리어 수:         {total_vic}회\n", style="white")
-        stat_content.append(f"승률:              {win_rate:.1f}%\n", style="bold #00FFFF")
-        stat_content.append(f"평균 최종 Trace:   {avg_trace:.1f}%\n", style="white")
-        stat_content.append(f"최고 어센션 클리어: Asc {best_asc}\n", style="bold yellow")
-        stat_content.append(f"최다 엔딩:         {most_ending}\n", style="dim white")
+        stat_content.append(tr("총 런 수:          {}회\n").format(total_runs), style="white")
+        stat_content.append(tr("클리어 수:         {}회\n").format(total_vic), style="white")
+        stat_content.append(tr("승률:              {:.1f}%\n").format(win_rate), style="bold #00FFFF")
+        stat_content.append(tr("평균 최종 Trace:   {:.1f}%\n").format(avg_trace), style="white")
+        stat_content.append(tr("최고 어센션 클리어: Asc {}\n").format(best_asc), style="bold yellow")
+        stat_content.append(tr("최다 엔딩:         {}\n").format(most_ending), style="dim white")
         console.print(Panel(stat_content, title="CUMULATIVE STATS", title_align="left", border_style="magenta"))
 
     # ── 런 기록 히스토리 ────────────────────────────────────────────────────
@@ -1164,7 +1345,7 @@ def render_records_screen(
         render_run_history(run_history)
         # 최근 1개 런의 타임라인을 표시
         if run_history:
-            console.print("[bold white]◀ 최근 런 타임라인 ▶[/bold white]")
+            console.print(tr("[bold white]◀ 최근 런 타임라인 ▶[/bold white]"))
             render_run_timeline(run_history[0])
 
     # ── 개인 최고 기록 ──────────────────────────────────────────────────────

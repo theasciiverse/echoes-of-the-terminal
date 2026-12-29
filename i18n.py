@@ -22,6 +22,8 @@ import sys
 from pathlib import Path
 from typing import Final
 
+import resources
+
 # ── 상수 ─────────────────────────────────────────────────────────────────────
 
 #: 지원 언어 목록.
@@ -46,6 +48,9 @@ _catalog: dict[str, str] = {}   # 현재 언어의 번역 테이블
 def _resolve_locale_path(lang: str) -> Path:
     """언어 코드에 해당하는 locale JSON 파일 경로를 계산한다."""
     filename = f"{lang}.json"
+
+    if resources.folder:
+        return resources.folder / "locale" / filename
 
     # PyInstaller 번들 환경
     bundle_dir = getattr(sys, "_MEIPASS", None)

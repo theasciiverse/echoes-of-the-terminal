@@ -26,7 +26,7 @@ DEATH_MULTIPLIER: float = 0.6    # 사망 시 보상 지급 비율 (40% 손실)
 
 # ── 루트 맵 ───────────────────────────────────────────────────────────────────
 REST_HEAL_AMOUNT: int = 20        # REST 노드 통과 시 추적도 감소량 (%)
-ELITE_PENALTY_MULT: float = 1.5   # ELITE 노드 페널티 배율 (보상도 동일 배율 상승)
+ELITE_PENALTY_MULT: float = 1.5   # ELITE 노드 페널티 배율
 MID_SHOP_TRACE_HEAL: int = 25     # 중간 상점 추적도 회복 아이템 효과 (%)
 MID_SHOP_TRACE_COST: int = 15     # 중간 상점 추적도 회복 아이템 비용 (조각)
 MID_SHOP_BUFFER_COST: int = 25    # 중간 상점 오답 면역 아이템 비용 (조각)

@@ -87,7 +87,7 @@ def test_t_returns_korean_string_by_default() -> None:
 def test_t_returns_english_after_set_language_en() -> None:
     set_language("en")
     result = t("lobby.menu.game_start")
-    assert "Game Start" in result
+    assert "New run" in result
 
 
 def test_t_unknown_key_returns_key_itself() -> None:
@@ -138,7 +138,7 @@ def test_t_format_interpolation_en() -> None:
     set_language("en")
     result = t("lobby.status.fragments", count=99)
     assert "99" in result
-    assert "Data Fragments" in result
+    assert "Fragments" in result
 
 
 def test_t_format_missing_kwarg_returns_raw_template() -> None:
@@ -250,4 +250,4 @@ def test_ui_renderer_settlement_uses_t(monkeypatch) -> None:
 
     combined = " ".join(printed)
     assert "CORE BREACHED" in combined
-    assert "Data fragments" in combined.lower() or "frags" in combined.lower()
+    assert "fragments" in combined.lower()

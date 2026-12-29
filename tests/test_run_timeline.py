@@ -233,7 +233,7 @@ class TestRenderRunTimeline:
         assert "⏱" in output    # timeout
         assert "◆" in output    # artifact
         assert "?" in output    # mystery_engage
-        assert "—" in output    # mystery_skip
+        assert "├── -" in output    # mystery_skip
         assert "♥" in output    # rest
 
     def test_renders_node_numbers(self) -> None:

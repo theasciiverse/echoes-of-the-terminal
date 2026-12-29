@@ -8,8 +8,6 @@ import math
 import random
 from typing import Any
 
-from rich.prompt import Prompt
-
 from achievement_system import evaluate_achievements
 from artifact_system import Artifact
 from combat_commands import calculate_analyze_penalty as _calculate_analyze_penalty_impl
@@ -41,13 +39,14 @@ from daily_challenge import (
 )
 from data_loader import load_boss_phase_pack, load_scenarios, load_scenarios_with_packs
 from diver_class import DiverClass, apply_class_modifiers, on_node_clear
+from lang import tr
 from lobby import select_diver_class as _select_diver_class
+from prompts import LeaveRun, Prompt, begin, in_run
 from progression_system import (
     apply_ascension_reward_multiplier as _apply_ascension_reward_multiplier,
     calculate_base_reward,
     calculate_reward,
     get_ascension_profile,
-    save_game,
 )
 from route_map import (
     NodeType,
@@ -56,6 +55,7 @@ from route_map import (
     get_label,
     get_style,
 )
+from session_log import log
 from ui_renderer import (
     console,
     render_achievement_unlocks,
@@ -297,13 +297,13 @@ def _initialize_run_state(
 
     if ascension_level > 0:
         console.print(
-            f"[bold yellow][ASCENSION {ascension_level}] 난이도 보정 적용 "
-            f"(시작 TRACE: {trace_level}%)[/bold yellow]"
+            tr("[bold yellow][ASCENSION {}] 난이도 보정 적용 "
+            "(시작 TRACE: {}%)[/bold yellow]").format(ascension_level, trace_level)
         )
     boss_phases = max(1, int(runtime.get("ascension_boss_phases", 1)))
     if boss_phases > 1:
         console.print(
-            f"[bold yellow][ASCENSION BOSS] 보스 멀티 페이즈 활성: {boss_phases}단계[/bold yellow]"
+            tr("[bold yellow][ASCENSION BOSS] 보스 멀티 페이즈 활성: {}단계[/bold yellow]").format(boss_phases)
         )
 
     if diver_class is not None:
@@ -323,14 +323,14 @@ def _load_combat_pools(
     try:
         scenarios, _pack_meta = load_scenarios_with_packs("scenarios.json")
     except (FileNotFoundError, ValueError) as exc:
-        console.print(f"[bold red]시나리오 로드 실패: {exc}[/bold red]")
+        console.print(tr("[bold red]시나리오 로드 실패: {}[/bold red]").format(exc))
         return None
 
     combat_pool = _select_combat_scenarios(scenarios, MAX_NODES_PER_RUN)
     boss_scenario = _select_boss_scenario(scenarios)
 
     if not combat_pool:
-        console.print("[bold red]시나리오가 비어 있어 런을 시작할 수 없습니다.[/bold red]")
+        console.print(tr("[bold red]시나리오가 비어 있어 런을 시작할 수 없습니다.[/bold red]"))
         return None
 
     boss_phase_pack: dict[int, list[dict[str, str]]] = {}
@@ -338,12 +338,12 @@ def _load_combat_pools(
         try:
             boss_phase_pack = load_boss_phase_pack("boss_phase_pack.json")
             console.print(
-                f"[bold yellow][ASCENSION DATA] 보스 페이즈 데이터팩 로드: "
-                f"{len(boss_phase_pack)}개 보스[/bold yellow]"
+                tr("[bold yellow][ASCENSION DATA] 보스 페이즈 데이터팩 로드: "
+                "{}개 보스[/bold yellow]").format(len(boss_phase_pack))
             )
         except (FileNotFoundError, ValueError) as exc:
             console.print(
-                f"[bold yellow][ASCENSION DATA] 보스 페이즈 데이터팩 로드 실패: {exc}[/bold yellow]"
+                tr("[bold yellow][ASCENSION DATA] 보스 페이즈 데이터팩 로드 실패: {}[/bold yellow]").format(exc)
             )
 
     return combat_pool, boss_scenario, boss_phase_pack
@@ -379,9 +379,87 @@ def _build_run_stats(
     }
 
 
+def _node_runtime(runtime: dict[str, Any], run_state: dict[str, Any]) -> dict[str, Any]:
+    """The settings for the next case: seconds from pulse_barrier and keyword_echo
+    count for this one case only."""
+    bonus = int(run_state.pop("pending_time_bonus", 0))
+    if bonus <= 0:
+        return runtime
+    console.print(
+        tr("[bold #00FFFF][TIME BONUS] 이번 노드 제한시간 +{}초 보정[/bold #00FFFF]").format(bonus)
+    )
+    return {**runtime, "time_limit_seconds": int(runtime.get("time_limit_seconds", TIME_LIMIT_DEFAULT)) + bonus}
+
+
+def _after_clear(
+    save_data: dict[str, Any],
+    scenario: dict[str, Any],
+    runtime: dict[str, Any],
+    run_state: dict[str, Any],
+) -> None:
+    """What a solved case brings besides its reward, in a run and in the daily challenge."""
+    cleared_themes = run_state.get("cleared_themes")
+    if isinstance(cleared_themes, set):
+        theme = str(scenario.get("theme", "")).strip()
+        if theme:
+            cleared_themes.add(theme)
+
+    # keyword_echo: 정답 후 다음 노드 제한시간 보정
+    echo = int(runtime.get("on_correct_time_bonus", 0))
+    if echo > 0:
+        run_state["pending_time_bonus"] = int(run_state.get("pending_time_bonus", 0)) + echo
+
+    # void_scanner: 첫 NIGHTMARE 클리어 시 +20 파편
+    if (
+        run_state.get("void_scanner_active")
+        and str(scenario.get("difficulty", "")).upper() == "NIGHTMARE"
+        and not run_state.get("void_scanner_used")
+    ):
+        run_state["void_scanner_used"] = True
+        save_data["data_fragments"] += 20
+        console.print(
+            tr("[bold green][VOID SCANNER] 첫 NIGHTMARE 클리어 보너스: 데이터 조각 +20[/bold green]")
+        )
+
+
+def _route_desc(node_type: NodeType, pool: list[dict[str, Any]], index: int, runtime: dict[str, Any]) -> str:
+    """What stands under a way on; node_scanner adds how hard the case there is."""
+    desc = get_desc(node_type)
+    if runtime.get("node_scanner_active") and node_type in (NodeType.NORMAL, NodeType.ELITE) and index < len(pool):
+        desc += "\n" + tr("[NODE SCANNER] 난이도: {}").format(pool[index].get("difficulty", "?"))
+    return desc
+
+
+# What there is to settle if the player leaves in the middle
+_progress: dict[str, Any] = {}
+
+
 # ── 공개 런 루프 ─────────────────────────────────────────────────────────────────
 
 def run_game_session(
+    perks: dict[str, bool],
+    save_data: dict[str, Any],
+    diver_class: DiverClass | None = None,
+    ascension_level: int = 0,
+) -> tuple[int, bool, str, list[str], dict[str, int]]:
+    """단일 런을 실행한다. 플레이어가 중간에 나가면 결과는 "aborted"이다."""
+    _progress.clear()
+    log.info("run class=%s ascension=%s", getattr(diver_class, "value", None), ascension_level)
+    try:
+        with in_run("run"):
+            outcome = _run_game_session(perks, save_data, diver_class, ascension_level)
+    except (LeaveRun, KeyboardInterrupt):
+        run_state = _progress.get("run_state", {})
+        # data_recovery's gift is for runs that are played
+        save_data["data_fragments"] = max(0, save_data["data_fragments"] - _progress.get("start_frag", 0))
+        cleared = list(_progress.get("cleared", []))
+        trace = int(run_state.get("current_trace", 0))
+        outcome = (len(cleared), False, "aborted", cleared, _build_run_stats(run_state, trace, trace, []))
+    log.info("run result=%s solved=%s trace=%s", outcome[2], outcome[0], outcome[4].get("trace_final"))
+    return outcome
+
+
+def _run_game_session(
     perks: dict[str, bool],
     save_data: dict[str, Any],
     diver_class: DiverClass | None = None,
@@ -417,24 +495,26 @@ def run_game_session(
     )
     if ascension_level >= 12:
         console.print(
-            "[bold yellow][ASCENSION ROUTE] "
-            f"ELITE 선택지 {route_mutation_stats['elite_choices']}개 "
-            f"(확률 변이 {route_mutation_stats['mutated_to_elite']}, "
-            f"강제 보정 {route_mutation_stats['forced_elite']}, "
-            f"휴식/상점 약화 {route_mutation_stats['relief_decay']})[/bold yellow]"
+            tr("[bold yellow][ASCENSION ROUTE] "
+            "ELITE 선택지 {}개 "
+            "(확률 변이 {}, "
+            "강제 보정 {}, "
+            "휴식/상점 약화 {})[/bold yellow]").format(route_mutation_stats['elite_choices'], route_mutation_stats['mutated_to_elite'], route_mutation_stats['forced_elite'], route_mutation_stats['relief_decay'])
         )
 
     # data_recovery: 런 시작 시 데이터 조각 +50 즉시 지급
     start_frag = int(runtime.get("start_frag_bonus", 0))
+    _progress.update(run_state=run_state, start_frag=start_frag)
     if start_frag > 0:
         save_data["data_fragments"] += start_frag
         console.print(
-            f"[bold green][DATA RECOVERY] 런 시작 보너스: 데이터 조각 +{start_frag} 획득[/bold green]"
+            tr("[bold green][DATA RECOVERY] 런 시작 보너스: 데이터 조각 +{} 획득[/bold green]").format(start_frag)
         )
 
     total_positions = MAX_NODES_PER_RUN + 1
     correct_answers = 0
     node_difficulties_cleared: list[str] = []
+    _progress["cleared"] = node_difficulties_cleared
     backtrack_used = False
     max_trace_reached = trace_level
     current_node_type = NodeType.NORMAL
@@ -447,22 +527,13 @@ def run_game_session(
         run_state["current_trace"] = trace_level
         run_state["current_node"] = position + 1
 
-        # pulse_barrier: 이전 오답에서 남긴 다음 노드 타임 보너스 적용
-        pending_bonus = int(run_state.get("pending_time_bonus", 0))
-        if pending_bonus > 0:
-            run_state["pending_time_bonus"] = 0
-            runtime["time_limit_seconds"] = int(runtime.get("time_limit_seconds", 30)) + pending_bonus
-            console.print(
-                f"[bold #00FFFF][PULSE BARRIER] 이번 노드 제한시간 +{pending_bonus}초 보정[/bold #00FFFF]"
-            )
-
         # argos_fragment: 노드 시작 시 자동 추적도 감소
         per_node_reduce = run_state.get("per_node_trace_reduction", 0)
         if per_node_reduce > 0 and trace_level > 0:
             reduced = min(per_node_reduce, trace_level)
             trace_level -= reduced
             console.print(
-                f"[bold magenta][ARGOS FRAGMENT] 추적도 자동 -{reduced}%  현재: {trace_level}%[/bold magenta]"
+                tr("[bold magenta][ARGOS FRAGMENT] 추적도 자동 -{}%  현재: {}%[/bold magenta]").format(reduced, trace_level)
             )
 
         # ── REST NODE ────────────────────────────────────────────────────────
@@ -475,9 +546,9 @@ def run_game_session(
             heal_amount = min(total_heal, trace_level)
             trace_level -= heal_amount
             total_bonus = rest_bonus + class_rest_bonus
-            bonus_str = f" (+{total_bonus} 보너스)" if total_bonus > 0 else ""
+            bonus_str = tr(" (+{} 보너스)").format(total_bonus) if total_bonus > 0 else ""
             type_text(
-                f"[REST NODE] 시스템 재조정 완료.\n추적도 -{heal_amount}%{bonus_str}  현재: {trace_level}%",
+                tr("[REST NODE] 시스템 재조정 완료.\n추적도 -{}%{}  현재: {}%").format(heal_amount, bonus_str, trace_level),
                 style="bold cyan",
                 delay=0.03,
             )
@@ -499,30 +570,32 @@ def run_game_session(
 
         # ── MYSTERY NODE ─────────────────────────────────────────────────────
         elif ntype == NodeType.MYSTERY:
-            trace_level, save_data = _run_mystery_node(
+            trace_level, updated = _run_mystery_node(
                 save_data, trace_level, run_seed, position, run_state, runtime
             )
+            save_data.update(updated)  # the lobby saves this one
 
         # ── COMBAT NODE (NORMAL / ELITE / BOSS) ─────────────────────────────
         else:
             if ntype == NodeType.BOSS:
                 if boss_scenario is None:
-                    console.print("[bold yellow]보스 시나리오 없음. 런 완료 처리.[/bold yellow]")
+                    console.print(tr("[bold yellow]보스 시나리오 없음. 런 완료 처리.[/bold yellow]"))
                     break
                 scenario = boss_scenario
             else:
                 if combat_pool_idx >= len(combat_pool):
-                    console.print("[bold yellow]시나리오 풀 소진. 런 완료 처리.[/bold yellow]")
+                    console.print(tr("[bold yellow]시나리오 풀 소진. 런 완료 처리.[/bold yellow]"))
                     break
                 scenario = combat_pool[combat_pool_idx]
                 combat_pool_idx += 1
 
             difficulty: str | None = None
+            node_runtime = _node_runtime(runtime, run_state)
             if ntype == NodeType.BOSS:
                 combat_result = "cleared"
                 total_boss_phases = max(1, int(runtime.get("ascension_boss_phases", 1)))
                 for phase_index in range(1, total_boss_phases + 1):
-                    phase_runtime = _get_boss_phase_runtime(runtime, phase_index)
+                    phase_runtime = _get_boss_phase_runtime(node_runtime, phase_index)
                     phase_scenario = _apply_asc20_boss_phase_override(
                         scenario, phase_runtime, boss_phase_pack,
                     )
@@ -530,8 +603,8 @@ def run_game_session(
                         phase_mult = float(phase_runtime.get("ascension_boss_penalty_mult", 1.0))
                         phase_time = int(phase_runtime.get("time_limit_seconds", runtime["time_limit_seconds"]))
                         console.print(
-                            f"[bold red][ASCENSION BOSS] 페이즈 {phase_index}/{total_boss_phases} "
-                            f"(보스 페널티 x{phase_mult:.2f}, 제한시간 {phase_time}초)[/bold red]"
+                            tr("[bold red][ASCENSION BOSS] 페이즈 {}/{} "
+                            "(보스 페널티 x{:.2f}, 제한시간 {}초)[/bold red]").format(phase_index, total_boss_phases, phase_mult, phase_time)
                         )
                     trace_level, backtrack_used, combat_result, difficulty = _run_combat_node(
                         scenario=phase_scenario,
@@ -554,7 +627,7 @@ def run_game_session(
                         )
                     if phase_index < total_boss_phases:
                         console.print(
-                            "[bold red][ASCENSION BOSS] 코어 외피 붕괴. 다음 페이즈 진입.[/bold red]"
+                            tr("[bold red][ASCENSION BOSS] 코어 외피 붕괴. 다음 페이즈 진입.[/bold red]")
                         )
             else:
                 trace_level, backtrack_used, combat_result, difficulty = _run_combat_node(
@@ -564,7 +637,7 @@ def run_game_session(
                     trace_level=trace_level,
                     node_type=ntype,
                     perks=perks,
-                    runtime=runtime,
+                    runtime=node_runtime,
                     backtrack_used=backtrack_used,
                     run_state=run_state,
                     acquired_artifacts=acquired_artifacts,
@@ -588,12 +661,6 @@ def run_game_session(
                 "detail": str(difficulty) if difficulty else str(scenario.get("difficulty", "NORMAL")),
                 "keyword": str(scenario.get("target_keyword", "")),
             })
-            cleared_themes = run_state.get("cleared_themes")
-            if isinstance(cleared_themes, set):
-                theme = str(scenario.get("theme", "")).strip()
-                if theme:
-                    cleared_themes.add(theme)
-
             if diver_class is not None:
                 trace_level = on_node_clear(diver_class, trace_level, scenario, run_state)
 
@@ -602,25 +669,15 @@ def run_game_session(
             if on_clear_reduce > 0 and trace_level > 0:
                 reduced = min(on_clear_reduce, trace_level)
                 trace_level -= reduced
-                console.print(f"[bold cyan][TRACE SIPHON] 추적도 -{reduced}%  현재: {trace_level}%[/bold cyan]")
+                console.print(tr("[bold cyan][TRACE SIPHON] 추적도 -{}%  현재: {}%[/bold cyan]").format(reduced, trace_level))
 
             # data_shard_x: 클리어 시 즉시 데이터 조각 획득
             frag_bonus = run_state.get("on_clear_frag_bonus", 0)
             if frag_bonus > 0:
                 save_data["data_fragments"] += frag_bonus
-                console.print(f"[bold green][DATA SHARD X] 데이터 조각 +{frag_bonus} 즉시 획득[/bold green]")
+                console.print(tr("[bold green][DATA SHARD X] 데이터 조각 +{} 즉시 획득[/bold green]").format(frag_bonus))
 
-            # void_scanner: 첫 NIGHTMARE 클리어 시 +20 파편
-            if (
-                run_state.get("void_scanner_active")
-                and str(scenario.get("difficulty", "")).upper() == "NIGHTMARE"
-                and not run_state.get("void_scanner_used")
-            ):
-                run_state["void_scanner_used"] = True
-                save_data["data_fragments"] += 20
-                console.print(
-                    "[bold green][VOID SCANNER] 첫 NIGHTMARE 클리어 보너스: 데이터 조각 +20[/bold green]"
-                )
+            _after_clear(save_data, scenario, runtime, run_state)
 
             if ntype == NodeType.ELITE:
                 elite_art_count = 3 + runtime.get("elite_artifact_bonus", 0)
@@ -640,19 +697,21 @@ def run_game_session(
                 right_type_name=right.value,
                 left_label=get_label(left),
                 right_label=get_label(right),
-                left_desc=get_desc(left),
-                right_desc=get_desc(right),
+                left_desc=_route_desc(left, combat_pool, combat_pool_idx, runtime),
+                right_desc=_route_desc(right, combat_pool, combat_pool_idx, runtime),
                 left_style=get_style(left),
                 right_style=get_style(right),
             )
             path_choice = Prompt.ask(
-                "[bold white]경로를 선택하세요[/bold white]",
+                tr("[bold white]경로를 선택하세요[/bold white]"),
                 choices=["A", "B"],
                 default="A",
             )
             current_node_type = left if path_choice.upper() == "A" else right
 
-    console.print("[bold green]CORE BREACHED - 승리[/bold green]")
+    if trace_level > max_trace_reached:
+        max_trace_reached = trace_level
+    console.print(tr("[bold green]CORE BREACHED - 승리[/bold green]"))
     return (
         correct_answers, True, "victory",
         node_difficulties_cleared,
@@ -661,6 +720,26 @@ def run_game_session(
 
 
 def run_daily_challenge(
+    save_data: dict[str, Any],
+    *,
+    diver_class: "DiverClass | None" = None,
+) -> None:
+    """데일리 챌린지 런을 실행한다. 중간에 나가면 그때까지의 결과로 기록된다."""
+    _progress.clear()
+    try:
+        with in_run("screen"):
+            _run_daily_challenge(save_data, diver_class=diver_class)
+    except (LeaveRun, KeyboardInterrupt):
+        if "cleared" in _progress:
+            run_state = _progress["run_state"]
+            run_state["left"] = True
+            _finish_daily(
+                save_data, _progress["today"], _progress["class"], run_state,
+                int(run_state.get("current_trace", 0)), _progress["cleared"], is_victory=False,
+            )
+
+
+def _run_daily_challenge(
     save_data: dict[str, Any],
     *,
     diver_class: "DiverClass | None" = None,
@@ -683,7 +762,7 @@ def run_daily_challenge(
 
     if has_played_today(daily_state, today):
         render_daily_history(daily_state.get("history", []))
-        _wait_for_enter("로비로 복귀하려면 Enter를 누르세요")
+        _wait_for_enter(tr("로비로 복귀하려면 Enter를 누르세요"))
         return
 
     if diver_class is None:
@@ -693,22 +772,22 @@ def run_daily_challenge(
         from diver_class import get_class_profile
         profile = get_class_profile(selected_class)
         console.print(
-            f"\n[bold white]클래스: [{profile.diver_class.value}] {profile.name}[/bold white]"
+            tr("\n[bold white]클래스: [{}] {}[/bold white]").format(profile.diver_class.value, profile.name)
         )
 
     try:
         scenarios, _pack_meta = load_scenarios_with_packs("scenarios.json")
     except (FileNotFoundError, ValueError) as exc:
-        console.print(f"[bold red]시나리오 로드 실패: {exc}[/bold red]")
+        console.print(tr("[bold red]시나리오 로드 실패: {}[/bold red]").format(exc))
         return
 
     daily_combat_pool, daily_boss = select_daily_scenarios(scenarios, today, MAX_NODES_PER_RUN)
 
     if not daily_combat_pool:
-        console.print("[bold red]데일리 챌린지 시나리오를 구성할 수 없습니다.[/bold red]")
+        console.print(tr("[bold red]데일리 챌린지 시나리오를 구성할 수 없습니다.[/bold red]"))
         return
 
-    console.print(f"[bold cyan][DAILY SEED] 오늘의 시드가 로드되었습니다 — {today}[/bold cyan]")
+    console.print(tr("[bold cyan][DAILY SEED] 오늘의 시드가 로드되었습니다 — {}[/bold cyan]").format(today))
 
     runtime, run_state, trace_level = _initialize_run_state(
         perks=save_data["perks"],
@@ -720,6 +799,10 @@ def run_daily_challenge(
     backtrack_used = False
     correct_answers = 0
     node_difficulties_cleared: list[str] = []
+    _progress.update({"run_state": run_state, "cleared": node_difficulties_cleared,
+                      "today": today, "class": selected_class})
+    begin("daily")
+    log.info("daily %s class=%s", today, getattr(selected_class, "value", None))
     combat_pool_idx = 0
     combat_result = "cleared"
     total_positions = MAX_NODES_PER_RUN + 1
@@ -738,13 +821,14 @@ def run_daily_challenge(
         if trace_level > max_trace_reached:
             max_trace_reached = trace_level
         run_state["current_trace"] = trace_level
+        run_state["current_node"] = position + 1
 
         per_node_reduce = run_state.get("per_node_trace_reduction", 0)
         if per_node_reduce > 0 and trace_level > 0:
             reduced = min(per_node_reduce, trace_level)
             trace_level -= reduced
             console.print(
-                f"[bold magenta][ARGOS FRAGMENT] 추적도 자동 -{reduced}%  현재: {trace_level}%[/bold magenta]"
+                tr("[bold magenta][ARGOS FRAGMENT] 추적도 자동 -{}%  현재: {}%[/bold magenta]").format(reduced, trace_level)
             )
 
         if ntype == NodeType.REST:
@@ -755,9 +839,9 @@ def run_daily_challenge(
             total_heal = REST_HEAL_AMOUNT + rest_bonus + class_rest_bonus
             heal_amount = min(total_heal, trace_level)
             trace_level -= heal_amount
-            bonus_str = f" (+{rest_bonus + class_rest_bonus} 보너스)" if (rest_bonus + class_rest_bonus) > 0 else ""
+            bonus_str = tr(" (+{} 보너스)").format(rest_bonus + class_rest_bonus) if (rest_bonus + class_rest_bonus) > 0 else ""
             type_text(
-                f"[REST NODE] 시스템 재조정 완료.\n추적도 -{heal_amount}%{bonus_str}  현재: {trace_level}%",
+                tr("[REST NODE] 시스템 재조정 완료.\n추적도 -{}%{}  현재: {}%").format(heal_amount, bonus_str, trace_level),
                 style="bold cyan",
                 delay=0.03,
             )
@@ -768,19 +852,20 @@ def run_daily_challenge(
 
         elif ntype == NodeType.MYSTERY:
             daily_run_seed = get_daily_seed(today)
-            trace_level, save_data = _run_mystery_node(
+            trace_level, updated = _run_mystery_node(
                 save_data, trace_level, daily_run_seed, position, run_state, runtime
             )
+            save_data.update(updated)
 
         else:
             if ntype == NodeType.BOSS:
                 if daily_boss is None:
-                    console.print("[bold yellow]보스 시나리오 없음. 런 완료 처리.[/bold yellow]")
+                    console.print(tr("[bold yellow]보스 시나리오 없음. 런 완료 처리.[/bold yellow]"))
                     break
                 scenario = daily_boss
             else:
                 if combat_pool_idx >= len(daily_combat_pool):
-                    console.print("[bold yellow]시나리오 풀 소진. 런 완료 처리.[/bold yellow]")
+                    console.print(tr("[bold yellow]시나리오 풀 소진. 런 완료 처리.[/bold yellow]"))
                     break
                 scenario = daily_combat_pool[combat_pool_idx]
                 combat_pool_idx += 1
@@ -792,7 +877,7 @@ def run_daily_challenge(
                 trace_level=trace_level,
                 node_type=ntype,
                 perks=save_data["perks"],
-                runtime=runtime,
+                runtime=_node_runtime(runtime, run_state),
                 backtrack_used=backtrack_used,
                 run_state=run_state,
                 acquired_artifacts=acquired_artifacts,
@@ -812,12 +897,14 @@ def run_daily_challenge(
             if on_clear_reduce > 0 and trace_level > 0:
                 reduced = min(on_clear_reduce, trace_level)
                 trace_level -= reduced
-                console.print(f"[bold cyan][TRACE SIPHON] 추적도 -{reduced}%  현재: {trace_level}%[/bold cyan]")
+                console.print(tr("[bold cyan][TRACE SIPHON] 추적도 -{}%  현재: {}%[/bold cyan]").format(reduced, trace_level))
 
             frag_bonus = run_state.get("on_clear_frag_bonus", 0)
             if frag_bonus > 0:
                 save_data["data_fragments"] += frag_bonus
-                console.print(f"[bold green][DATA SHARD X] 데이터 조각 +{frag_bonus} 즉시 획득[/bold green]")
+                console.print(tr("[bold green][DATA SHARD X] 데이터 조각 +{} 즉시 획득[/bold green]").format(frag_bonus))
+
+            _after_clear(save_data, scenario, runtime, run_state)
 
             if ntype == NodeType.ELITE:
                 elite_art_count = 3 + runtime.get("elite_artifact_bonus", 0)
@@ -836,13 +923,13 @@ def run_daily_challenge(
                 right_type_name=right.value,
                 left_label=get_label(left),
                 right_label=get_label(right),
-                left_desc=get_desc(left),
-                right_desc=get_desc(right),
+                left_desc=_route_desc(left, daily_combat_pool, combat_pool_idx, runtime),
+                right_desc=_route_desc(right, daily_combat_pool, combat_pool_idx, runtime),
                 left_style=get_style(left),
                 right_style=get_style(right),
             )
             path_choice = Prompt.ask(
-                "[bold white]경로를 선택하세요[/bold white]",
+                tr("[bold white]경로를 선택하세요[/bold white]"),
                 choices=["A", "B"],
                 default="A",
             )
@@ -851,11 +938,27 @@ def run_daily_challenge(
     # ── 승리 판정 ────────────────────────────────────────────────────────────────
     is_victory = (combat_result != "death" and position == total_positions - 1)
     if is_victory:
-        console.print("[bold green]CORE BREACHED - 데일리 챌린지 승리![/bold green]")
+        console.print(tr("[bold green]CORE BREACHED - 데일리 챌린지 승리![/bold green]"))
 
+    _finish_daily(save_data, today, selected_class, run_state, trace_level, node_difficulties_cleared, is_victory)
+
+
+def _finish_daily(
+    save_data: dict[str, Any],
+    today: str,
+    selected_class: "DiverClass | None",
+    run_state: dict[str, Any],
+    trace_level: int,
+    node_difficulties_cleared: list[str],
+    is_victory: bool,
+) -> None:
+    """데일리 챌린지 보상을 지급하고 결과를 기록한다. 저장은 로비가 현재 슬롯에 한다."""
+    correct_answers = len(node_difficulties_cleared)
     base_reward = calculate_base_reward(node_difficulties_cleared)
     final_reward = calculate_reward(correct_answers, is_victory, node_difficulties_cleared)
     daily_reward = int(final_reward * 1.5)
+    if save_data["perks"].get("fragment_amplifier"):
+        daily_reward = int(daily_reward * 1.2)
     save_data["data_fragments"] += daily_reward
 
     wrong_analyzes = run_state.get("wrong_analyzes", 0)
@@ -883,8 +986,8 @@ def run_daily_challenge(
     )
 
     console.print(
-        f"[bold #00FFFF][DAILY REWARD] 보상 배율 ×1.5 적용: "
-        f"{final_reward} → {daily_reward} 데이터 조각[/bold #00FFFF]"
+        tr("[bold #00FFFF][DAILY REWARD] 보상 배율 ×1.5 적용: "
+        "{} → {} 데이터 조각[/bold #00FFFF]").format(final_reward, daily_reward)
     )
 
     render_daily_result(
@@ -910,9 +1013,7 @@ def run_daily_challenge(
     if newly_unlocked:
         render_achievement_unlocks(newly_unlocked)
 
-    try:
-        save_game(save_data)
-    except OSError as exc:
-        console.print(f"[bold red]{exc}[/bold red]")
-
-    _wait_for_enter("로비로 복귀하려면 Enter를 누르세요")
+    log.info("daily result=%s solved=%s score=%s left=%s", "victory" if is_victory else "shutdown",
+             correct_answers, score, bool(run_state.get("left")))
+    if not run_state.get("left"):
+        _wait_for_enter(tr("로비로 복귀하려면 Enter를 누르세요"))

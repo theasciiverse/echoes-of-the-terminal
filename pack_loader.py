@@ -23,6 +23,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import resources
+from lang import tr
+
 
 # ── 내부 상수 ────────────────────────────────────────────────────────────────
 
@@ -80,6 +83,9 @@ def _resolve_packs_dir(packs_dir: str | Path | None = None) -> Path:
     if packs_dir is not None:
         return Path(packs_dir).resolve()
 
+    if resources.folder:
+        return resources.folder / "packs"
+
     # PyInstaller 환경
     bundle_dir = getattr(sys, "_MEIPASS", None)
     if bundle_dir:
@@ -114,24 +120,24 @@ def load_scenario_pack(file_path: str | Path) -> LoadedPack:
     """
     resolved = Path(file_path).resolve()
     if not resolved.exists():
-        raise FileNotFoundError(f"팩 파일을 찾을 수 없습니다: {resolved}")
+        raise FileNotFoundError(tr("팩 파일을 찾을 수 없습니다: {}").format(resolved))
 
     file_size = resolved.stat().st_size
     if file_size > _MAX_PACK_FILE_SIZE:
         raise ValueError(
-            f"팩 파일 크기({file_size:,} bytes)가 허용 한도를 초과합니다: {resolved}"
+            tr("팩 파일 크기({:,} bytes)가 허용 한도를 초과합니다: {}").format(file_size, resolved)
         )
 
     with open(resolved, "r", encoding="utf-8") as f:
         raw: Any = json.load(f)
 
     if not isinstance(raw, dict):
-        raise ValueError(f"팩 파일 최상위 구조는 딕셔너리여야 합니다: {resolved.name}")
+        raise ValueError(tr("팩 파일 최상위 구조는 딕셔너리여야 합니다: {}").format(resolved.name))
 
     missing_meta = _PACK_META_REQUIRED - raw.keys()
     if missing_meta:
         raise ValueError(
-            f"팩 메타데이터에 필수 필드가 누락되었습니다 {sorted(missing_meta)}: {resolved.name}"
+            tr("팩 메타데이터에 필수 필드가 누락되었습니다 {}: {}").format(sorted(missing_meta), resolved.name)
         )
 
     pack_id: str = str(raw["pack_id"]).strip()
@@ -140,31 +146,31 @@ def load_scenario_pack(file_path: str | Path) -> LoadedPack:
     author: str = str(raw.get("author", "Unknown")).strip()
 
     if not pack_id:
-        raise ValueError(f"pack_id가 비어 있습니다: {resolved.name}")
+        raise ValueError(tr("pack_id가 비어 있습니다: {}").format(resolved.name))
     if not name:
-        raise ValueError(f"name이 비어 있습니다: {resolved.name}")
+        raise ValueError(tr("name이 비어 있습니다: {}").format(resolved.name))
 
     raw_scenarios = raw["scenarios"]
     if not isinstance(raw_scenarios, list):
-        raise ValueError(f"scenarios는 리스트여야 합니다: {resolved.name}")
+        raise ValueError(tr("scenarios는 리스트여야 합니다: {}").format(resolved.name))
 
     validated: list[dict[str, Any]] = []
     for idx, scenario in enumerate(raw_scenarios, start=1):
         if not isinstance(scenario, dict):
             raise ValueError(
-                f"{resolved.name}: {idx}번째 시나리오가 딕셔너리가 아닙니다."
+                tr("{}: {}번째 시나리오가 딕셔너리가 아닙니다.").format(resolved.name, idx)
             )
         missing_keys = _SCENARIO_REQUIRED - scenario.keys()
         if missing_keys:
             raise ValueError(
-                f"{resolved.name}: {idx}번째 시나리오에 필수 필드가 누락되었습니다: "
-                f"{sorted(missing_keys)}"
+                tr("{}: {}번째 시나리오에 필수 필드가 누락되었습니다: "
+                "{}").format(resolved.name, idx, sorted(missing_keys))
             )
         difficulty = scenario.get("difficulty", "")
         if difficulty not in _VALID_DIFFICULTIES:
             raise ValueError(
-                f"{resolved.name}: {idx}번째 시나리오의 difficulty 값이 유효하지 않습니다: "
-                f"'{difficulty}' (허용값: {sorted(_VALID_DIFFICULTIES)})"
+                tr("{}: {}번째 시나리오의 difficulty 값이 유효하지 않습니다: "
+                "'{}' (허용값: {})").format(resolved.name, idx, difficulty, sorted(_VALID_DIFFICULTIES))
             )
         validated.append(scenario)
 
@@ -233,8 +239,8 @@ def load_all_packs(
             node_id = int(scenario["node_id"])
             if node_id in seen_ids:
                 raise ValueError(
-                    f"node_id {node_id} 중복: 팩 '{loaded.metadata.pack_id}' "
-                    f"({pack_file.name})"
+                    tr("node_id {} 중복: 팩 '{}' "
+                    "({})").format(node_id, loaded.metadata.pack_id, pack_file.name)
                 )
             seen_ids.add(node_id)
             all_scenarios.append(scenario)

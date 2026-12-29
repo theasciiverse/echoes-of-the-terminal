@@ -6,6 +6,7 @@ import time
 
 from constants import TIME_LIMIT_DEFAULT as TIME_LIMIT_SECONDS
 from constants import TIMEOUT_PENALTY
+from answers import places
 
 # NIGHTMARE 전용 글리치 풀: 일반 Hard보다 더 공격적인 노이즈를 사용한다.
 _NIGHTMARE_GLITCH_POOL = [
@@ -29,6 +30,7 @@ def apply_glitch_masking(
     target_keyword: str | None = None,
     glitch_word_count: int | None = None,
     nightmare_noise_reduce: int = 0,
+    protected: list[str] | None = None,
 ) -> str:
     """
     텍스트 로그에 글리치 마스킹 변주를 적용한다.
@@ -38,7 +40,7 @@ def apply_glitch_masking(
     - Hard일 경우 무작위 단어 2~3개를 글리치 문자열로 치환한다.
     - NIGHTMARE일 경우 무작위 단어 4~5개를 더 강렬한 글리치 문자열로 치환한다.
     - nightmare_noise_reduce: 아티팩트 효과로 NIGHTMARE 글리치 수를 감소시킨다.
-    - target_keyword와 동일한 단어는 치환 대상에서 제외한다.
+    - target_keyword와 protected(다른 정답들)가 들어 있는 단어는 치환 대상에서 제외한다.
 
     Args:
         text_log: 원문 텍스트 로그
@@ -68,17 +70,16 @@ def apply_glitch_masking(
 
     # 공백 기준 토큰 대신 정규식으로 "단어" 경계를 찾아 치환 위치를 안정적으로 확보한다.
     # \w에는 한글도 포함되므로 한국어 키워드 보호가 가능하다.
-    matches = list(re.finditer(r"\b[\w]+\b", text_log, flags=re.UNICODE))
+    matches = list(re.finditer(r"\w+(?:(?:'|(?<=\d)[.,:](?=\d))\w+)*", text_log, flags=re.UNICODE))
     if not matches:
         return text_log
 
-    target_norm = (target_keyword or "").strip().lower()
+    kept = places(text_log, [target_keyword or "", *(protected or [])])
     candidate_indexes: list[int] = []
 
     # 정답 키워드와 일치하는 토큰은 후보에서 제외하여 정답 자체가 훼손되지 않게 한다.
     for idx, match in enumerate(matches):
-        token_norm = match.group(0).strip().lower()
-        if target_norm and token_norm == target_norm:
+        if any(match.start() < end and start < match.end() for start, end in kept):
             continue
         candidate_indexes.append(idx)
 

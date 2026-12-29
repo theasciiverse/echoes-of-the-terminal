@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
+from lang import spoken, tr
+
 
 class DiverClass(str, Enum):
     """플레이어가 선택 가능한 다이버 클래스."""
@@ -34,12 +36,12 @@ CLASS_PROFILES: dict[DiverClass, ClassProfile] = {
         name="애널리스트",
         tagline="로그 분석의 달인. 정보를 먼저 읽는 자가 살아남는다.",
         passives=[
-            "노드 진입 시 target_keyword 글자 수 힌트 자동 공개",
-            "오답 시 '틀린 이유' 카테고리 힌트 제공 (날짜/이름/사건 중 하나)",
+            "노드 진입 시 키워드 글자 수 힌트 자동 공개",
+            "오답 시 어떤 종류의 결함인지 힌트 제공",
             "HARD 이상 노드에서 penalty_rate 10% 감소",
         ],
         active_name="딥 스캔",
-        active_desc="현재 로그에서 target_keyword의 첫 두 글자를 공개한다.",
+        active_desc="현재 로그에서 키워드의 첫 두 글자를 공개한다.",
         active_cooldown=0,  # 런당 1회
     ),
     DiverClass.GHOST: ClassProfile(
@@ -80,7 +82,7 @@ CLASS_MENU_MAP: dict[str, DiverClass] = {
 
 def get_class_profile(diver_class: DiverClass) -> ClassProfile:
     """다이버 클래스의 프로필을 반환한다."""
-    return CLASS_PROFILES[diver_class]
+    return spoken(CLASS_PROFILES[diver_class])
 
 
 def apply_class_modifiers(
@@ -148,19 +150,19 @@ def use_active_skill(
         if scenario:
             kw = str(scenario.get("target_keyword", ""))
             hint = kw[:2] if len(kw) >= 2 else kw
-            return trace_level, f"[DEEP SCAN] 키워드 첫 두 글자: '{hint}__'"
+            return trace_level, tr("[DEEP SCAN] 키워드 첫 두 글자: '{}__'").format(hint)
         return trace_level, None
 
     elif diver_class == DiverClass.GHOST:
         # 페이드아웃: 추적도 -15%
         fade_amount = min(15, trace_level)
         trace_level -= fade_amount
-        return trace_level, f"[FADE OUT] 추적도 -{fade_amount}%  현재: {trace_level}%"
+        return trace_level, tr("[FADE OUT] 추적도 -{}%  현재: {}%").format(fade_amount, trace_level)
 
     elif diver_class == DiverClass.CRACKER:
         # 브루트 포스: 다음 오답 면역
         run_state["skip_next_penalty"] = True
-        return trace_level, "[BRUTE FORCE] 다음 오답 페널티 면제 준비 완료."
+        return trace_level, tr("[BRUTE FORCE] 다음 오답 페널티 면제 준비 완료.")
 
     return trace_level, None
 

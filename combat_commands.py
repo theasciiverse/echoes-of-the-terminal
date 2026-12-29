@@ -10,9 +10,10 @@ CommandResult 튜플을 반환한다.
         "death"     — 사망 처리
 """
 
-import random
 import time
 from typing import Any
+
+from answers import matches
 
 from diver_class import DiverClass, get_class_profile, get_cracker_penalty_reduction, use_active_skill
 from route_map import NodeType
@@ -23,6 +24,8 @@ from constants import (
     ELITE_PENALTY_MULT,
     TRACE_MAX,
 )
+from lang import tr
+from session_log import log
 from ui_renderer import console
 
 # (action, trace_level, backtrack_used, difficulty)
@@ -114,6 +117,10 @@ def calculate_analyze_penalty(
         boss_mult = max(1.0, float(runtime.get("ascension_boss_penalty_mult", 1.0)))
         raw_penalty = max(1, int(raw_penalty * boss_mult))
 
+    # entropy_sink
+    if node_type == NodeType.ELITE:
+        raw_penalty = min(raw_penalty, int(runtime.get("elite_flat_penalty_cap", raw_penalty)))
+
     applied_penalty = raw_penalty
     boss_cap_applied = False
     if node_type == NodeType.BOSS and runtime.get("boss_penalty_cap") is not None:
@@ -123,6 +130,17 @@ def calculate_analyze_penalty(
             boss_cap_applied = True
 
     return applied_penalty, raw_penalty, memory_echo_applied, boss_cap_applied
+
+
+def apply_neural_override(trace_level: int, run_state: dict[str, Any]) -> int:
+    """neural_override 아티팩트: 추적도 90% 도달 시 즉시 -10% (런당 1회)."""
+    if trace_level >= 90 and run_state.get("neural_override_active"):
+        run_state["neural_override_active"] = False
+        trace_level -= 10
+        console.print(
+            tr("[bold magenta][NEURAL OVERRIDE] 추적도 -10%  현재: {}%[/bold magenta]").format(trace_level)
+        )
+    return trace_level
 
 
 # ── 커맨드 핸들러 ──────────────────────────────────────────────────────────────
@@ -150,20 +168,21 @@ def handle_cat_log(
     echo_cache_used: bool,
     timer_has_fired: bool,
     extend_timeout_fn: "Any",
+    shown_log: str | None = None,
 ) -> bool:
     """
-    cat log 명령어: 원본 로그 재출력 및 echo_cache 처리.
+    cat log 명령어: 화면에 나왔던 로그(shown_log)를 그대로 재출력하고 echo_cache를 처리한다.
 
     Returns:
         업데이트된 echo_cache_used 값
     """
     from ui_renderer import type_text
-    type_text(scenario["text_log"], style="white", delay=0.02)
+    type_text(shown_log if shown_log is not None else scenario["text_log"], style="white", delay=0)
     if run_state.get("echo_cache_active") and not echo_cache_used and not timer_has_fired:
         extend_timeout_fn(2)
         echo_cache_used = True
         console.print(
-            "[bold magenta][ECHO CACHE] 타이머 2초 정지 효과가 적용되었습니다.[/bold magenta]"
+            tr("[bold magenta][ECHO CACHE] 타이머 2초 정지 효과가 적용되었습니다.[/bold magenta]")
         )
     return echo_cache_used
 
@@ -182,10 +201,10 @@ def handle_skill(
         업데이트된 trace_level
     """
     if diver_class is None:
-        console.print("[bold yellow]클래스가 없습니다. 액티브 스킬을 사용할 수 없습니다.[/bold yellow]")
+        console.print(tr("[bold yellow]클래스가 없습니다. 액티브 스킬을 사용할 수 없습니다.[/bold yellow]"))
         return trace_level
     if not run_state.get("active_skill_available") or run_state.get("active_skill_used"):
-        console.print("[bold yellow]액티브 스킬은 이미 사용했습니다 (런당 1회).[/bold yellow]")
+        console.print(tr("[bold yellow]액티브 스킬은 이미 사용했습니다 (런당 1회).[/bold yellow]"))
         return trace_level
     trace_level, hint = use_active_skill(diver_class, trace_level, runtime, run_state, scenario)
     if hint:
@@ -217,13 +236,11 @@ def handle_analyze(
     from ui_renderer import print_argos_message
     parts = command_raw.split(maxsplit=1)
     if len(parts) < 2 or not parts[1].strip():
-        console.print("[bold yellow]사용법: analyze [키워드][/bold yellow]")
+        console.print(tr("[bold yellow]사용법: analyze [키워드][/bold yellow]"))
         return _CONTINUE, trace_level, backtrack_used, None
 
-    s_user = parts[1].strip().lower()
-    s_target = str(scenario["target_keyword"]).strip().lower()
-
-    is_correct = s_user == s_target
+    is_correct = matches(parts[1], scenario)
+    log.info("answer case=%s %r %s", scenario.get("node_id"), parts[1].strip(), "right" if is_correct else "wrong")
     quantum_activated = False
     if not is_correct and run_state.get("quantum_key_active"):
         is_correct = True
@@ -233,7 +250,7 @@ def handle_analyze(
     if is_correct:
         cancel_timer_fn()
         if quantum_activated:
-            console.print("[bold magenta][QUANTUM KEY] 양자 해킹 성공. 추적도 유지.[/bold magenta]")
+            console.print(tr("[bold magenta][QUANTUM KEY] 양자 해킹 성공. 추적도 유지.[/bold magenta]"))
 
         # cascade_core: 정답 스트릭 카운트 증가, 3연속 시 다음 오답 면제 활성
         if run_state.get("cascade_core_active"):
@@ -244,7 +261,7 @@ def handle_analyze(
                 run_state["cascade_used"] = True
                 run_state["cascade_streak"] = 0
                 console.print(
-                    "[bold #00FFFF][CASCADE CORE] 3연속 정답 달성! 다음 오답 페널티 면제.[/bold #00FFFF]"
+                    tr("[bold #00FFFF][CASCADE CORE] 3연속 정답 달성! 다음 오답 페널티 면제.[/bold #00FFFF]")
                 )
 
         if (
@@ -255,11 +272,11 @@ def handle_analyze(
             bonus = min(CRACKER_SPEED_BONUS_AMOUNT, trace_level)
             trace_level -= bonus
             console.print(
-                f"[bold magenta][CRACKER] 속공 보너스! 추적도 -{bonus}%  "
-                f"현재: {trace_level}%[/bold magenta]"
+                tr("[bold magenta][CRACKER] 속공 보너스! 추적도 -{}%  "
+                "현재: {}%[/bold magenta]").format(bonus, trace_level)
             )
 
-        console.print("[bold green]해킹 성공. 다음 노드로 이동합니다.[/bold green]")
+        console.print(tr("[bold green]해킹 성공. 다음 노드로 이동합니다.[/bold green]"))
         print_argos_message("node_clear")
         return _CLEARED, trace_level, backtrack_used, scenario["difficulty"]
 
@@ -282,13 +299,16 @@ def handle_analyze(
         )
 
     if run_state.get("skip_next_penalty"):
-        run_state["skip_next_penalty"] = False
-        console.print("[bold #00FFFF][MISS SHIELD] 오답 면역 발동. 추적도 유지.[/bold #00FFFF]")
+        # ghost_signal, if the shield was up already when it was found
+        run_state["skip_next_penalty"] = bool(run_state.pop("ghost_signal_waiting", False))
+        console.print(tr("[bold #00FFFF][MISS SHIELD] 오답 면역 발동. 추적도 유지.[/bold #00FFFF]"))
         return _CONTINUE, trace_level, backtrack_used, None
 
     if diver_class == DiverClass.ANALYST and run_state.get("analyst_wrong_hint_active"):
-        hint_category = random.choice(["날짜", "이름", "사건/행동"])
-        console.print(f"[bold cyan][ANALYST] 키워드 카테고리 힌트: '{hint_category}'[/bold cyan]")
+        hint_category = tr({
+            "e": "그 시대에 없던 것", "p": "있을 수 없는 일",
+        }.get(str(scenario.get("flaw_kind")), "서로 맞지 않는 두 가지"))
+        console.print(tr("[bold cyan][ANALYST] 결함의 종류: {}[/bold cyan]").format(hint_category))
 
     # swift_analysis 퍼크: 런당 첫 오답에 한해 패널티 50% 감소
     swift_half = False
@@ -312,25 +332,27 @@ def handle_analyze(
 
     if swift_half:
         applied_penalty = max(1, applied_penalty // 2)
-        console.print("[bold #00FFFF][SWIFT ANALYSIS] 첫 오답 패널티 50% 감소.[/bold #00FFFF]")
+        console.print(tr("[bold #00FFFF][SWIFT ANALYSIS] 첫 오답 패널티 50% 감소.[/bold #00FFFF]"))
     if memory_echo_applied:
-        console.print("[bold magenta][MEMORY ECHO] 반복 테마 감쇠: 페널티 20% 감소.[/bold magenta]")
+        console.print(tr("[bold magenta][MEMORY ECHO] 반복 테마 감쇠: 페널티 {}% 감소.[/bold magenta]").format(
+            round((1 - float(runtime.get("memory_echo_mult_override", 0.8))) * 100)))
     if boss_cap_applied:
         console.print(
-            f"[bold magenta][NULL PROTOCOL] 보스 페널티 상한 적용: "
-            f"{raw_penalty}% -> {applied_penalty}%[/bold magenta]"
+            tr("[bold magenta][NULL PROTOCOL] 보스 페널티 상한 적용: "
+            "{}% -> {}%[/bold magenta]").format(raw_penalty, applied_penalty)
         )
 
     trace_level += applied_penalty
-    console.print("[bold white on red]접근 거부. 추적도 상승.[/bold white on red]")
+    console.print(tr("[bold white on red]접근 거부. 추적도 상승.[/bold white on red]"))
     if applied_penalty != display_base:
         console.print(
-            f"[bold white]TRACE +{applied_penalty}% (기본 {display_base}%) -> {trace_level}%[/bold white]"
+            tr("[bold white]TRACE +{}% (기본 {}%) -> {}%[/bold white]").format(applied_penalty, display_base, trace_level)
         )
     else:
         console.print(f"[bold white]TRACE +{applied_penalty}% -> {trace_level}%[/bold white]")
 
     print_argos_message("wrong_analyze")
+    trace_level = apply_neural_override(trace_level, run_state)
 
     if trace_level >= TRACE_MAX:
         trace_level, backtrack_used, survived = handle_death_fn(trace_level, backtrack_used)
@@ -342,7 +364,7 @@ def handle_analyze(
     if restore_secs > 0 and extend_timeout_fn is not None:
         extend_timeout_fn(restore_secs)
         console.print(
-            f"[bold #00FFFF][CHRONO ANCHOR] 제한시간 +{restore_secs}초 복구[/bold #00FFFF]"
+            tr("[bold #00FFFF][CHRONO ANCHOR] 제한시간 +{}초 복구[/bold #00FFFF]").format(restore_secs)
         )
 
     return _CONTINUE, trace_level, backtrack_used, None

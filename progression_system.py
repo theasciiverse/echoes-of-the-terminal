@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from achievement_system import normalize_achievement_state
+from lang import tr
 from constants import (
     DEATH_MULTIPLIER,
     REWARD_PER_EASY,
@@ -17,6 +18,9 @@ from constants import (
     VICTORY_BONUS,
 )
 
+
+# terminal.py sets it: every save goes there. None: upstream's places.
+SAVE_FOLDER: Path | None = None
 
 # 앱 전용 데이터 폴더 이름.
 APP_DATA_DIRNAME = "Echoes of the Terminal"
@@ -49,6 +53,9 @@ def _get_default_save_path() -> Path:
     - 절대 경로 계산 시 sys._MEIPASS는 사용하지 않는다.
       _MEIPASS는 임시 압축 해제 영역이므로 세이브 영속성에 부적합하다.
     """
+    if SAVE_FOLDER:
+        return SAVE_FOLDER / "save_data.json"
+
     appdata = os.getenv("APPDATA")
     if appdata:
         return (Path(appdata) / APP_DATA_DIRNAME / "save_data.json").resolve()
@@ -87,6 +94,8 @@ def _get_slot_save_path(slot: int) -> Path:
     """슬롯 번호(1~SAVE_SLOT_COUNT)에 해당하는 세이브 파일 절대 경로를 반환한다."""
     safe_slot = max(1, min(SAVE_SLOT_COUNT, int(slot)))
     filename = f"save_slot_{safe_slot}.json"
+    if SAVE_FOLDER:
+        return SAVE_FOLDER / filename
     appdata = os.getenv("APPDATA")
     if appdata:
         return (Path(appdata) / APP_DATA_DIRNAME / filename).resolve()
@@ -151,6 +160,17 @@ def get_slot_info(slot: int) -> dict[str, Any]:
         return {"slot": slot, "empty": False, "corrupted": True}
 
 
+def last_language() -> str:
+    """The language of the slot saved last; English if there is none."""
+    slots = [p for p in map(_get_slot_save_path, range(1, SAVE_SLOT_COUNT + 1)) if p.exists()]
+    for path in sorted(slots, key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            return str(json.loads(path.read_text(encoding="utf-8"))["language"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return "en"
+
+
 def get_all_slots_info() -> list[dict[str, Any]]:
     """모든 슬롯의 요약 정보 리스트를 반환한다."""
     return [get_slot_info(s) for s in range(1, SAVE_SLOT_COUNT + 1)]
@@ -179,10 +199,10 @@ PERK_MENU_MAP: dict[str, str] = {
     "7": "trace_dampener",
     "8": "fragment_amplifier",
     "9": "elite_shield",
-    "0": "keyword_echo",
     "a": "adaptive_shield",
     "b": "data_recovery",
     "c": "swift_analysis",
+    "d": "keyword_echo",  # "0" is the way back
 }
 
 PERK_LABEL_MAP: dict[str, str] = {
@@ -358,13 +378,8 @@ DEFAULT_SAVE_DATA: dict[str, Any] = {
     "schema_version": 3,
     "tutorial_completed": False,
     "data_fragments": 0,
-    "perks": {
-        "penalty_reduction": False,
-        "time_extension": False,
-        "glitch_filter": False,
-        "backtrack_protocol": False,
-        "lexical_assist": False,
-    },
+    # every perk on sale: a perk that is missing here is lost when the game is saved
+    "perks": {perk: False for perk in PERK_PRICES},
     "campaign": {
         "points": 0,
         "runs": 0,
@@ -929,10 +944,13 @@ def save_game(data: dict[str, Any], file_path: str = SAVE_FILE_PATH) -> None:
     try:
         # 상위 폴더가 없으면 생성해 첫 실행에서도 저장이 실패하지 않게 한다.
         resolved_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(resolved_path, "w", encoding="utf-8") as f:
+        # written beside the old file first, so that a full disk never costs a save
+        fresh = resolved_path.with_name(resolved_path.name + ".new")
+        with open(fresh, "w", encoding="utf-8") as f:
             json.dump(normalized, f, ensure_ascii=False, indent=2)
+        os.replace(fresh, resolved_path)
     except OSError as exc:
-        raise OSError(f"세이브 파일 저장 실패: {resolved_path}") from exc
+        raise OSError(tr("세이브 파일 저장 실패: {}").format(resolved_path)) from exc
 
 
 def load_save(file_path: str = SAVE_FILE_PATH) -> dict[str, Any]:
@@ -947,7 +965,7 @@ def load_save(file_path: str = SAVE_FILE_PATH) -> dict[str, Any]:
         file_size = resolved_path.stat().st_size
         if file_size > _MAX_SAVE_FILE_SIZE:
             raise ValueError(
-                f"세이브 파일 크기({file_size:,} bytes)가 허용 한도를 초과합니다."
+                tr("세이브 파일 크기({:,} bytes)가 허용 한도를 초과합니다.").format(file_size)
             )
         with open(resolved_path, "r", encoding="utf-8") as f:
             raw_data = json.load(f)
@@ -963,16 +981,20 @@ def load_save(file_path: str = SAVE_FILE_PATH) -> dict[str, Any]:
             save_game(default_data, file_path=str(resolved_path))
         except OSError as exc:
             # 저장 실패하더라도 런타임은 기본값으로 계속 진행 가능해야 한다.
-            _save_warn(f"세이브 파일 초기 생성 실패 (진행은 가능): {exc}")
+            _save_warn(tr("세이브 파일 초기 생성 실패 (진행은 가능): {}").format(exc))
         return default_data
     except (json.JSONDecodeError, OSError, TypeError, ValueError) as exc:
         # 파일이 깨졌거나 접근 불가능한 경우 기본값으로 복구를 시도한다.
-        _save_warn(f"세이브 파일 손상 — 기본값으로 복구합니다: {exc}")
+        try:
+            os.replace(resolved_path, resolved_path.with_name(resolved_path.name + ".broken"))
+        except OSError:
+            pass
+        _save_warn(tr("세이브 파일 손상 — 기본값으로 복구합니다: {}").format(exc))
         default_data = deepcopy(DEFAULT_SAVE_DATA)
         try:
             save_game(default_data, file_path=str(resolved_path))
         except OSError as save_exc:
-            _save_warn(f"세이브 파일 복구 저장 실패: {save_exc}")
+            _save_warn(tr("세이브 파일 복구 저장 실패: {}").format(save_exc))
         return default_data
 
 
@@ -1491,23 +1513,23 @@ def import_leaderboard(
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, json.JSONDecodeError) as exc:
-        raise LeaderboardImportError(f"파일 읽기 실패: {exc}") from exc
+        raise LeaderboardImportError(tr("파일 읽기 실패: {}").format(exc)) from exc
 
     if not isinstance(data, dict):
-        raise LeaderboardImportError("파일 포맷 오류: 최상위 오브젝트가 아닙니다.")
+        raise LeaderboardImportError(tr("파일 포맷 오류: 최상위 오브젝트가 아닙니다."))
 
     if data.get("format") != _LB_FORMAT:
         raise LeaderboardImportError(
-            f"지원하지 않는 포맷: '{data.get('format')}' (필요: '{_LB_FORMAT}')"
+            tr("지원하지 않는 포맷: '{}' (필요: '{}')").format(data.get('format'), _LB_FORMAT)
         )
 
     imported_board = data.get("leaderboard", [])
     if not isinstance(imported_board, list):
-        raise LeaderboardImportError("leaderboard 필드가 리스트가 아닙니다.")
+        raise LeaderboardImportError(tr("leaderboard 필드가 리스트가 아닙니다."))
 
     expected_sig = _compute_lb_signature(imported_board)
     if data.get("signature") != expected_sig:
-        raise LeaderboardImportError("서명 불일치: 파일이 변조되었을 수 있습니다.")
+        raise LeaderboardImportError(tr("서명 불일치: 파일이 변조되었을 수 있습니다."))
 
     existing_board: list[dict[str, Any]] = get_leaderboard(save_data)
     original_count = len(existing_board)

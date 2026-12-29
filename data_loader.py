@@ -10,6 +10,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import resources
+from cases import in_language
+from lang import tr
+
 
 # JSON 파일 최대 허용 크기 (10 MB).
 # 이 크기를 초과하는 파일은 파싱을 거부해 메모리 고갈을 방지한다.
@@ -47,6 +51,9 @@ def _resolve_resource_path(file_path: str) -> Path:
     if input_path.is_absolute():
         return input_path
 
+    if resources.folder:
+        return resources.folder / input_path
+
     cwd_path = (Path.cwd() / input_path).resolve()
     if cwd_path.exists():
         return cwd_path
@@ -69,7 +76,7 @@ def _load_json_file(file_path: str) -> Any:
     file_size = resolved_path.stat().st_size
     if file_size > _MAX_JSON_FILE_SIZE:
         raise ValueError(
-            f"JSON 파일 크기({file_size:,} bytes)가 허용 한도({_MAX_JSON_FILE_SIZE:,} bytes)를 초과합니다: {resolved_path}"
+            tr("JSON 파일 크기({:,} bytes)가 허용 한도({:,} bytes)를 초과합니다: {}").format(file_size, _MAX_JSON_FILE_SIZE, resolved_path)
         )
     with open(resolved_path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -94,17 +101,17 @@ def load_scenarios(file_path: str = "scenarios.json") -> list[dict[str, Any]]:
 
     # 최상위 구조는 반드시 리스트여야 루프 기반 진행이 가능하다.
     if not isinstance(data, list):
-        raise ValueError("시나리오 데이터 최상위 구조는 리스트여야 합니다.")
+        raise ValueError(tr("시나리오 데이터 최상위 구조는 리스트여야 합니다."))
 
     # 각 시나리오가 딕셔너리인지, 필수 키를 모두 포함하는지 검증한다.
     for idx, scenario in enumerate(data, start=1):
         if not isinstance(scenario, dict):
-            raise ValueError(f"{idx}번째 시나리오가 딕셔너리 형식이 아닙니다.")
+            raise ValueError(tr("{}번째 시나리오가 딕셔너리 형식이 아닙니다.").format(idx))
 
         missing = REQUIRED_KEYS - set(scenario.keys())
         if missing:
             raise ValueError(
-                f"{idx}번째 시나리오에 필수 필드가 누락되었습니다: {sorted(missing)}"
+                tr("{}번째 시나리오에 필수 필드가 누락되었습니다: {}").format(idx, sorted(missing))
             )
 
     return data
@@ -136,7 +143,7 @@ def load_scenarios_with_packs(
     base_ids = {int(s["node_id"]) for s in base_scenarios}
 
     pack_scenarios, pack_meta = load_all_packs(packs_dir, known_node_ids=base_ids)
-    return base_scenarios + pack_scenarios, pack_meta
+    return [in_language(s) for s in base_scenarios + pack_scenarios], pack_meta
 
 
 def load_argos_taunts(file_path: str = "argos_taunts.json") -> dict[str, list[str]]:
@@ -155,22 +162,22 @@ def load_argos_taunts(file_path: str = "argos_taunts.json") -> dict[str, list[st
 
     # 루트는 {카테고리: [문장, ...]} 형태여야 한다.
     if not isinstance(data, dict):
-        raise ValueError("아르고스 대사 데이터 최상위 구조는 딕셔너리여야 합니다.")
+        raise ValueError(tr("아르고스 대사 데이터 최상위 구조는 딕셔너리여야 합니다."))
 
     normalized: dict[str, list[str]] = {}
     for category, lines in data.items():
         if not isinstance(category, str):
-            raise ValueError("아르고스 대사 카테고리 키는 문자열이어야 합니다.")
+            raise ValueError(tr("아르고스 대사 카테고리 키는 문자열이어야 합니다."))
         if not isinstance(lines, list):
             raise ValueError(
-                f"아르고스 대사 카테고리 '{category}'의 값은 리스트여야 합니다."
+                tr("아르고스 대사 카테고리 '{}'의 값은 리스트여야 합니다.").format(category)
             )
 
         cleaned_lines: list[str] = []
         for idx, line in enumerate(lines, start=1):
             if not isinstance(line, str):
                 raise ValueError(
-                    f"카테고리 '{category}'의 {idx}번째 대사가 문자열이 아닙니다."
+                    tr("카테고리 '{}'의 {}번째 대사가 문자열이 아닙니다.").format(category, idx)
                 )
             stripped = line.strip()
             if stripped:
@@ -208,43 +215,43 @@ def load_boss_phase_pack(file_path: str = "boss_phase_pack.json") -> dict[int, l
     """
     data = _load_json_file(file_path)
     if not isinstance(data, dict):
-        raise ValueError("보스 페이즈 데이터팩 최상위 구조는 딕셔너리여야 합니다.")
+        raise ValueError(tr("보스 페이즈 데이터팩 최상위 구조는 딕셔너리여야 합니다."))
 
     raw_overrides = data.get("ascension_20_boss_overrides")
     if not isinstance(raw_overrides, dict):
-        raise ValueError("ascension_20_boss_overrides는 딕셔너리여야 합니다.")
+        raise ValueError(tr("ascension_20_boss_overrides는 딕셔너리여야 합니다."))
 
     normalized: dict[int, list[dict[str, str]]] = {}
     for raw_node_id, raw_phases in raw_overrides.items():
         try:
             node_id = int(raw_node_id)
         except (TypeError, ValueError) as exc:
-            raise ValueError(f"보스 node_id가 정수가 아닙니다: {raw_node_id!r}") from exc
+            raise ValueError(tr("보스 node_id가 정수가 아닙니다: {!r}").format(raw_node_id)) from exc
 
         if node_id <= 0:
-            raise ValueError(f"보스 node_id는 양수여야 합니다: {node_id}")
+            raise ValueError(tr("보스 node_id는 양수여야 합니다: {}").format(node_id))
         if not isinstance(raw_phases, list) or not raw_phases:
-            raise ValueError(f"node_id {node_id}의 phase 목록은 비어있지 않은 리스트여야 합니다.")
+            raise ValueError(tr("node_id {}의 phase 목록은 비어있지 않은 리스트여야 합니다.").format(node_id))
 
         phase_list: list[dict[str, str]] = []
         for phase_idx, phase_data in enumerate(raw_phases, start=1):
             if not isinstance(phase_data, dict):
                 raise ValueError(
-                    f"node_id {node_id}의 {phase_idx}번째 phase 항목이 딕셔너리가 아닙니다."
+                    tr("node_id {}의 {}번째 phase 항목이 딕셔너리가 아닙니다.").format(node_id, phase_idx)
                 )
 
             missing = BOSS_PHASE_REQUIRED_KEYS - set(phase_data.keys())
             if missing:
                 raise ValueError(
-                    f"node_id {node_id}의 {phase_idx}번째 phase에 필수 필드가 누락되었습니다: {sorted(missing)}"
+                    tr("node_id {}의 {}번째 phase에 필수 필드가 누락되었습니다: {}").format(node_id, phase_idx, sorted(missing))
                 )
 
             text_log = phase_data.get("text_log")
             target_keyword = phase_data.get("target_keyword")
             if not isinstance(text_log, str) or not text_log.strip():
-                raise ValueError(f"node_id {node_id}의 {phase_idx}번째 text_log가 비어 있습니다.")
+                raise ValueError(tr("node_id {}의 {}번째 text_log가 비어 있습니다.").format(node_id, phase_idx))
             if not isinstance(target_keyword, str) or not target_keyword.strip():
-                raise ValueError(f"node_id {node_id}의 {phase_idx}번째 target_keyword가 비어 있습니다.")
+                raise ValueError(tr("node_id {}의 {}번째 target_keyword가 비어 있습니다.").format(node_id, phase_idx))
 
             normalized_phase = {
                 "text_log": text_log,
@@ -253,7 +260,7 @@ def load_boss_phase_pack(file_path: str = "boss_phase_pack.json") -> dict[int, l
             logical_flaw = phase_data.get("logical_flaw_explanation", "")
             if isinstance(logical_flaw, str) and logical_flaw.strip():
                 normalized_phase["logical_flaw_explanation"] = logical_flaw
-            phase_list.append(normalized_phase)
+            phase_list.append(in_language(normalized_phase, f"{node_id}.{phase_idx}"))
 
         normalized[node_id] = phase_list
 

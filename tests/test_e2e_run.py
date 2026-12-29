@@ -244,6 +244,8 @@ def test_e2e_lobby_single_run_then_exit(
     monkeypatch.setattr(lobby, "render_ending", lambda *_a, **_kw: None)
     monkeypatch.setattr(lobby, "render_achievement_unlocks", lambda _x: None)
     monkeypatch.setattr(lobby, "wait_for_enter", lambda *_a, **_kw: None)
+    monkeypatch.setattr(lobby, "start_pages", lambda: None)
+    monkeypatch.setattr(lobby, "show_pages", lambda _message: None)
     monkeypatch.setattr(lobby, "select_diver_class", lambda: DiverClass.ANALYST)
     monkeypatch.setattr(lobby, "select_ascension_level", lambda _sd: 0)
 
