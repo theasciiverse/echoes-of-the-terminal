@@ -1,0 +1,2 @@
+# what the packaged game runs on; upstream asks for 13 or newer
+rich==15.0.0
