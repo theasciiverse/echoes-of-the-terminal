@@ -6,7 +6,7 @@
 # Tags look like v2.1.5-av.1: upstream's version, then our packaging release.
 # Nuitka compiles the game and puts Python beside it; it can't cross-compile, so
 # every target has a runner of its own. To try the builds without a release:
-#   gh workflow run asciiverse-release.yml -f tag=asciiverse
+#   gh workflow run asciiverse-release.yml -R theasciiverse/echoes-of-the-terminal -f tag=asciiverse
 
 name: asciiverse-release
 

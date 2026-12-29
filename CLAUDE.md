@@ -22,6 +22,7 @@ code: keep our changes small and separate, and list every one in PATCHES.md.
 - Play it by script: `python3 asciiverse/play-check.py out/echoes-of-the-terminal` (a
   quarter of a minute). `asciiverse/detective.py` answers from the log's lines.
 - Release: tag `v<upstream's version>-av.<n>`, push it, then run `asciiverse-smoke.yml`
-  with that tag. The number stands in `terminal.py` (`RELEASE`), too.
+  with that tag. Give `gh` our repo with `-R theasciiverse/echoes-of-the-terminal`: on its
+  own it may pick upstream's. The number stands in `terminal.py` (`RELEASE`), too.
 - Preview: `python3 asciiverse/record-preview.py out/echoes-of-the-terminal`.
 - Catalog drafts: `asciiverse/echoes-of-the-terminal.toml` and `.md`, copied to hub.

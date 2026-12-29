@@ -1,6 +1,7 @@
 # Installs a release through av and starts it on the six machines hub's smoke
 # test uses and plays it, before the title is in the public catalog. Afterwards
-# hub's own smoke workflow does this. By hand: -f tag=v2.1.5-av.1
+# hub's own smoke workflow does this. By hand:
+#   gh workflow run asciiverse-smoke.yml -R theasciiverse/echoes-of-the-terminal -f tag=v2.1.5-av.1
 
 name: asciiverse-smoke
 
